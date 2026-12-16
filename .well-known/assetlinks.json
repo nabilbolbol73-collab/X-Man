@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "io.github.nabilbolbol73_collab.twa",
-    "sha256_cert_fingerprints": ["68:9E:51:A4:7A:05:D8:07:CE:CE:A3:36:02:DA:E9:90:77:AA:FA:72:41:29:BD:4E:FD:AA:DA:D0:65:37:9D:59"]
+    "sha256_cert_fingerprints": ["F0:1B:9A:14:0A:55:74:87:8C:BA:24:3E:BF:31:92:0C:2F:8F:A2:1B:27:8C:65:EC:35:73:A1:A1:08:97:C8:69"]
   }
 }]
