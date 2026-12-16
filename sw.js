@@ -1,20 +1,26 @@
-/* Lean Build — the service worker.
-   The whole app is one HTML file, so there is very little to cache and the strategy is cache-first:
-   the page opens instantly and opens with no connection at all.
-   Nothing here reads, writes or clears localStorage. His ticks, meals, weights and sets live there,
-   they belong to the app, and a new build of this worker must never touch them. */
+/* Xprove — the service worker.
+   The whole app is one HTML file, so there is very little to cache. Two rules:
+   - the page itself is served from the cache at once and refreshed behind it, so a new build of the
+     app arrives on the next open without anyone touching this file;
+   - everything else is cache-first.
+   Nothing here reads, writes or clears localStorage. His ticks, meals, weights and the products he
+   typed off a label live there, they belong to the app, and a new build must never touch them. */
 
-const CACHE = 'lean-build-v56-4';
+const CACHE = 'xprove-v71-1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.png',
-  './icon-maskable.png'
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png'
 ];
 
 // A new build gets a new CACHE name: the old cache is dropped on activate, so the phone cannot keep
-// serving last week's app out of a cache nobody updates.
+// serving an old copy out of a cache nobody updates.
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
@@ -37,6 +43,27 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // Only this app's own files come from the cache. A video link or a source link goes to the network.
   if (url.origin !== self.location.origin) return;
+
+  const isPage = req.mode === 'navigate' || req.destination === 'document';
+  if (isPage) {
+    // Stale-while-revalidate: the page opens instantly from the cache, and the fresh copy is fetched
+    // in the background and kept for the next open. That is how a new index.html reaches the phone
+    // without a new worker and without a white screen on a slow connection.
+    event.respondWith(
+      caches.match('./index.html').then((hit) => {
+        const fresh = fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => hit);
+        return hit || fresh;
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
