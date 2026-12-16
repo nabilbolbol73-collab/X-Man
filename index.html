@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="03607127">
-<meta name="lb-last" content="00774775">
+<meta name="lb-full" content="03626705">
+<meta name="lb-last" content="00793861">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -650,6 +650,12 @@ html.light #nav button[aria-current="page"] { background: linear-gradient(180deg
      rounded here and given the app's hairline to read as a tile on the paper theme as well. */
   .hero .appmark { display:block; width:40px; height:40px; border-radius:11px; margin:0 0 12px;
     box-shadow: 0 0 0 1px rgba(216,164,92,.30), 0 6px 14px -10px rgba(0,0,0,.55); }
+
+  /* the page transition: the body arrives from the side you travelled. The direction is set by the
+     transition module from where the two bar buttons physically sit, so a mirrored Arabic bar and a
+     straight English one both get the move that matches the thumb. */
+  @keyframes txC { from { opacity:.3; transform: translateX(calc(16px * var(--txd,1))); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .view { animation: none !important; } }
 </style>
 
 
@@ -1788,7 +1794,7 @@ html.light .lbauthor{color:#a97430}
       <img class="appmark" alt="Xprove" width="40" height="40" src="data:image/png;base64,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">
       <div class="brand-en">Ahmed Nabil</div>
       <div class="brand-ar" dir="rtl" lang="ar">أحمد نبيل</div>
-      <h1>Lean Build</h1>
+      <h1 id="pagename">Lean Build</h1>
       <div class="meta"><div class="fact" id="fact" dir="auto"></div></div>
     </div>
   </header>
@@ -1799,7 +1805,7 @@ html.light .lbauthor{color:#a97430}
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v71" data-d="16 Dec 2026" data-t="14:08">Xprove v71 - 16 Dec 2026, 14:08. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v74" data-d="16 Dec 2026" data-t="16:17">Xprove v74 - 16 Dec 2026, 16:17. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -15933,6 +15939,373 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     window.__lbRowsCache = null;
     if (typeof window.findBust === 'function') window.findBust();
   }
+})();
+
+/* ---- the page's own name in the header ----
+   The big serif line under his name is the page he is on, not the plan's name: it changes with the
+   tab, and it is read from the same place the bar and the menu read it, so the heading and the strip
+   can never say different things. It follows the language chip, so Arabic gives the Arabic page name
+   and MIX gives whatever the strip already shows for that page. */
+(function () {
+  'use strict';
+  function clean(v) {
+    v = String(v == null ? '' : v).trim();
+    return (v && v.indexOf('nav.') !== 0) ? v : '';
+  }
+  function labelFor(t) {
+    // 1. the bar's own label for that page: the strip and the heading share one source
+    try {
+      var b = document.querySelector('#lbbar [data-lbbar="' + t + '"] span');
+      if (b && clean(b.textContent)) return clean(b.textContent);
+    } catch (e) {}
+    // 2. the menu's page table, the same keys the menu writes
+    try {
+      var P = window.PAGES || [];
+      for (var i = 0; i < P.length; i++) {
+        if (P[i][0] === t) { var v = clean(LB(P[i][1])); if (v) return v; }
+      }
+    } catch (e) {}
+    // 3. the plain key
+    try { var v2 = clean(LB('nav.' + t)); if (v2) return v2; } catch (e) {}
+    return '';
+  }
+  function paint() {
+    var h = document.getElementById('pagename');
+    if (!h) return;
+    var t = (typeof tab === 'string') ? tab : 'today';
+    var name = labelFor(t);
+    // Nothing to read means the bar has not been written yet; leave the line alone rather than
+    // blanking it, and the next paint fills it in.
+    if (name && h.textContent !== name) h.textContent = name;
+  }
+  window.lbPageName = paint;
+
+  var orig = window.render;
+  if (typeof orig === 'function') {
+    window.render = function () {
+      var r = orig.apply(this, arguments);
+      try { paint(); } catch (e) {}
+      return r;
+    };
+  }
+  function watch() {
+    var b = document.getElementById('lbbar');
+    if (b && window.MutationObserver) {
+      new MutationObserver(function () { try { paint(); } catch (e) {} })
+        .observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-tabs'] });
+    }
+    var lb = document.getElementById('langbar');
+    if (lb) {
+      new MutationObserver(function () { try { paint(); } catch (e) {} })
+        .observe(lb, { childList: true, subtree: true, attributes: true });
+    }
+    paint();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+  else setTimeout(watch, 0);
+})();
+
+/* ---- the transition and the landing (v74) ----
+   Moving between pages: the body arrives from the side you travelled, and the page lands with the
+   header block at the top so the poster is above him until he scrolls up. The direction comes from
+   where the two buttons physically sit, so Arabic (mirrored bar) and English (straight bar) both get
+   the move that matches the thumb, with nothing mirrored by hand. Only a tab change animates: a tick
+   or a logged meal must not fade the page. */
+(function () {
+  'use strict';
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var ORDER = ['today', 'food', 'train', 'find', 'diet', 'more'];
+  var realScroll = window.scrollTo.bind(window);
+  var suppress = false;
+  window.scrollTo = function (x, y) { if (suppress) { suppress = false; return; } return realScroll(x, y); };
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-tab],[data-lbbar]') : null;
+    if (t) { suppress = true; setTimeout(function () { suppress = false; }, 0); }
+  }, true);
+  function landY() {
+    var b = document.querySelector('.hero .body');
+    return b ? Math.round(b.getBoundingClientRect().top + window.scrollY) : 0;
+  }
+  function travelDir(from, to) {
+    try {
+      var a = document.querySelector('#lbbar [data-lbbar="' + from + '"]');
+      var b = document.querySelector('#lbbar [data-lbbar="' + to + '"]');
+      if (a && b) return b.getBoundingClientRect().left < a.getBoundingClientRect().left ? -1 : 1;
+    } catch (e) {}
+    var i = ORDER.indexOf(from), j = ORDER.indexOf(to);
+    return (i >= 0 && j >= 0 && j < i) ? -1 : 1;
+  }
+  var last = null, clearT = null;
+  var orig = window.render;
+  if (typeof orig !== 'function') return;
+  window.render = function () {
+    var v = document.getElementById('view');
+    var now = (typeof tab === 'undefined') ? null : tab;
+    var changed = last !== null && now !== last;
+    var prev = last; last = now;
+    var out = orig.apply(this, arguments);
+    if (!changed || !v) return out;
+    realScroll(0, landY());
+    clearTimeout(clearT);
+    if (RM) { v.style.animation = 'none'; return out; }
+    v.style.setProperty('--txd', String(travelDir(prev, now)));
+    v.style.animation = 'none';
+    void v.offsetWidth;
+    v.style.animation = 'txC .18s cubic-bezier(.2,.7,.3,1) both';
+    clearT = setTimeout(function () { v.style.animation = 'none'; }, 420);
+    return out;
+  };
+})();
+
+/* ---- Profile: the user's own name, details and photo (v74) ----
+   One page under More. What is typed here replaces the two name lines in the header and the photo
+   becomes the hero, with treatment 2's two labels laid out in rows that cannot collide at any width.
+   Nothing on this page is his: the defaults stay exactly as the app ships them until someone fills
+   it in, and the poster is untouched when no photo has been uploaded.
+   The photo is re-encoded on the phone before it is stored, because a camera photo is 3 to 6MB and
+   a base64 copy of that would blow the storage quota and look like a bug. */
+(function () {
+  'use strict';
+  var MAX_CHARS = 215000;                 // about 160KB decoded, the cap I keep the stored photo under
+  var STEPS = [[720, 0.82], [560, 0.80], [480, 0.78], [400, 0.75]];
+  var posterSrc = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function L(key, ar, en) {
+    try { if (window.LB_T && window.LB_T[key]) return LB(key); } catch (e) {}
+    try { if (typeof LB === 'function') { var v = LB(key); if (v && v.indexOf(key) !== 0) return v; } } catch (e) {}
+    return (window.LB_LANG && window.LB_LANG() === 'ar') ? ar : en;
+  }
+  function prof() { return (state.profile && typeof state.profile === 'object') ? state.profile : {}; }
+
+  // ---- the header's two name lines ----
+  function paintNames() {
+    var p = prof();
+    var en = document.querySelector('.hero .brand-en');
+    var ar = document.querySelector('.hero .brand-ar');
+    if (en) { if (p.name) en.textContent = p.name; }
+    if (ar) {
+      if (p.nameAr) { ar.textContent = p.nameAr; ar.style.display = ''; }
+      else if (p.name) { ar.style.display = 'none'; }
+      else { ar.style.display = ''; }
+    }
+  }
+
+  // ---- the hero: the poster when nothing is uploaded, the photo with treatment 2 when one is ----
+  function paintHero() {
+    var art = document.querySelector('.hero .art');
+    var img = art ? art.querySelector('img.photo') : null;
+    if (!art || !img) return;
+    if (posterSrc === null) posterSrc = img.getAttribute('src');
+    var p = prof();
+    var old = document.getElementById('pfhero');
+    if (p.photo) {
+      if (img.getAttribute('src') !== p.photo) img.setAttribute('src', p.photo);
+      // Every photo lands in the poster's own frame, so a portrait or a landscape shot cannot
+      // change the page's height or push the header block around. The frame is the poster's
+      // 1068x1472, filled and cropped from just above centre where a face usually sits.
+      img.style.width = '100%';
+      img.style.height = 'auto';
+      img.style.aspectRatio = '1068 / 1472';
+      img.style.objectFit = 'cover';
+      img.style.objectPosition = '50% 25%';
+      if (!old) {
+        old = document.createElement('div');
+        old.id = 'pfhero';
+        old.setAttribute('aria-hidden', 'true');
+        old.innerHTML =
+          '<div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,7,8,.34) 0%,rgba(7,7,8,0) 34%,rgba(7,7,8,.52) 76%,rgba(7,7,8,.9) 100%)"></div>' +
+          '<div style="position:absolute;right:16px;top:16px;max-width:62%;text-align:right;pointer-events:none;' +
+            'font:800 9.5px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:.26em;' +
+            'text-transform:uppercase;color:rgba(245,240,230,.72)">Train &middot; Eat &middot; Transform</div>' +
+          '<div style="position:absolute;left:16px;bottom:22px;max-width:84%;pointer-events:none;' +
+            'font:800 10px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:.30em;' +
+            'text-transform:uppercase;color:#d8a45c">Stronger than yesterday</div>';
+        art.appendChild(old);
+      }
+    } else {
+      if (posterSrc && img.getAttribute('src') !== posterSrc) img.setAttribute('src', posterSrc);
+      img.style.width = ''; img.style.height = ''; img.style.aspectRatio = '';
+      img.style.objectFit = ''; img.style.objectPosition = '';
+      if (old) old.remove();
+    }
+  }
+
+  // ---- the page ----
+  function row(label, field) {
+    return '<label style="display:block;margin:0 0 14px"><span style="display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(216,164,92,.85);font-weight:700;margin-bottom:6px">' + label + '</span>' + field + '</label>';
+  }
+  var INPUT = 'style="width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid rgba(216,164,92,.32);background:rgba(255,255,255,.03);color:#f5f0e6;font:inherit;font-size:15px"';
+  function view() {
+    var p = prof();
+    var avatar = p.photo
+      ? '<img src="' + p.photo + '" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(216,164,92,.45)">'
+      : '<div style="width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 1px rgba(216,164,92,.30);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.14em;color:rgba(245,240,230,.4)">' + L('profile.nophoto', 'مفيش صورة', 'No photo') + '</div>';
+    return '<div style="padding:4px 0 30px">' +
+      '<p class="cap" style="margin:0 0 16px;color:rgba(245,240,230,.62);font-size:13px;line-height:20px">' +
+        L('profile.intro', 'البيانات دي بتظهر في هيدر التطبيق: الاسم مكان AHMED NABIL، والصورة مكان صورة الغلاف. مفيش حاجة هنا بتغيّر السعرات ولا البروتين.', 'These details show in the app header: the name replaces AHMED NABIL, the photo replaces the cover image. Nothing here changes calories or protein.') + '</p>' +
+      '<div style="display:flex;align-items:center;gap:16px;margin:0 0 18px">' + avatar +
+        '<div><input type="file" id="pfPhoto" accept="image/*" style="display:none">' +
+        '<button type="button" class="mini" data-pfpick="1">' + L('profile.pick', 'اختار صورة من الجهاز', 'Choose a photo') + '</button>' +
+        (p.photo ? ' <button type="button" class="mini" data-pfclear="1">' + L('profile.remove', 'شيل الصورة', 'Remove') + '</button>' : '') +
+        '</div></div>' +
+      row(L('profile.name', 'الاسم (إنجليزي)', 'Name'), '<input id="pfName" ' + INPUT + ' dir="ltr" value="' + esc(p.name || '') + '" placeholder="Ahmed Nabil">') +
+      row(L('profile.nameAr', 'الاسم (عربي)', 'Name in Arabic'), '<input id="pfNameAr" ' + INPUT + ' dir="rtl" lang="ar" value="' + esc(p.nameAr || '') + '" placeholder="أحمد نبيل">') +
+      row(L('profile.age', 'السن', 'Age'), '<input id="pfAge" ' + INPUT + ' type="number" inputmode="numeric" min="10" max="100" value="' + esc(p.age || '') + '" placeholder="31">') +
+      row(L('profile.gender', 'النوع', 'Gender'), '<select id="pfGender" ' + INPUT + '>' +
+        '<option value=""' + (!p.gender ? ' selected' : '') + '>' + L('profile.none', 'مش محدد', 'Not set') + '</option>' +
+        '<option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>' + L('profile.male', 'ذكر', 'Male') + '</option>' +
+        '<option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>' + L('profile.female', 'أنثى', 'Female') + '</option>' +
+        '</select>') +
+      '<div style="display:flex;gap:10px;align-items:center;margin-top:6px">' +
+        '<button type="button" class="primary" data-pfsave="1">' + L('profile.save', 'احفظ', 'Save') + '</button>' +
+        '<span id="pfMsg" style="font-size:12.5px;color:rgba(245,240,230,.66)"></span></div>' +
+      '</div>';
+  }
+
+  function msg(t, bad) {
+    var m = document.getElementById('pfMsg');
+    if (m) { m.textContent = t; m.style.color = bad ? '#e8a08a' : 'rgba(245,240,230,.66)'; }
+  }
+  function save() {
+    var p = prof();
+    var name = (document.getElementById('pfName') || {}).value || '';
+    var nameAr = (document.getElementById('pfNameAr') || {}).value || '';
+    var age = (document.getElementById('pfAge') || {}).value || '';
+    var gender = (document.getElementById('pfGender') || {}).value || '';
+    var next = { name: name.trim(), nameAr: nameAr.trim(), age: age ? Number(age) : '', gender: gender, photo: p.photo || '' };
+    var before = JSON.stringify(p);
+    state.profile = next;
+    try {
+      if (typeof saveState === 'function') saveState();
+    } catch (e) {
+      state.profile = JSON.parse(before);
+      msg(L('profile.full', 'مفيش مكان في التخزين، فمفيش حاجة اتغيرت.', 'Storage is full, so nothing changed.'), true);
+      return;
+    }
+    paintNames(); paintHero();
+    msg(L('profile.saved', 'اتحفظ. الاسم والصورة بقوا في الهيدر.', 'Saved. The name and photo are in the header.'));
+    if (typeof render === 'function') render();
+  }
+
+  function shrink(file, done) {
+    var i = 0;
+    function attempt() {
+      var r = new FileReader();
+      r.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var step = STEPS[i], scale = Math.min(1, step[0] / Math.max(img.width, img.height));
+          var w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          try { c.getContext('2d').drawImage(img, 0, 0, w, h); } catch (e) { done(null); return; }
+          var url;
+          try { url = c.toDataURL('image/jpeg', step[1]); } catch (e) { done(null); return; }
+          if (url.length > MAX_CHARS && i < STEPS.length - 1) { i++; attempt(); return; }
+          done(url, w, h);
+        };
+        img.onerror = function () { done(null); };
+        img.src = r.result;
+      };
+      r.onerror = function () { done(null); };
+      r.readAsDataURL(file);
+    }
+    attempt();
+  }
+
+  function takeFile(file) {
+    if (!file) return;
+    msg(L('profile.working', 'بصغّر الصورة…', 'Shrinking the photo…'));
+    shrink(file, function (url, w, h) {
+      if (!url) { msg(L('profile.bad', 'الصورة دي مش مقروءة، فمفيش حاجة اتغيرت.', 'That photo could not be read, so nothing changed.'), true); return; }
+      if (url.length > MAX_CHARS) { msg(L('profile.big', 'الصورة كبيرة أوي حتى بعد التصغير. جرّب صورة تانية.', 'The photo is still too big after shrinking. Try another one.'), true); return; }
+      var p = prof(), before = JSON.stringify(p);
+      state.profile = { name: p.name || '', nameAr: p.nameAr || '', age: p.age || '', gender: p.gender || '', photo: url };
+      try {
+        if (typeof saveState === 'function') saveState();
+      } catch (e) {
+        state.profile = JSON.parse(before);
+        msg(L('profile.full', 'مفيش مكان في التخزين، فالصورة القديمة فضلت زي ما هي.', 'Storage is full, so the previous photo stayed.'), true);
+        return;
+      }
+      window.lbProfileInfo = { w: w, h: h, chars: url.length, kb: Math.round(url.length * 0.75 / 1024) };
+      paintNames(); paintHero();
+      msg(L('profile.photosaved', 'الصورة اتحفظت.', 'The photo is saved.') + ' ' + w + '×' + h + ' · ' + Math.round(url.length * 0.75 / 1024) + 'KB');
+      if (typeof render === 'function') render();
+    });
+  }
+
+  // ---- wiring ----
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-pfpick]')) { var inp = document.getElementById('pfPhoto'); if (inp) inp.click(); return; }
+    if (t.closest('[data-pfsave]')) { save(); return; }
+    if (t.closest('[data-pfclear]')) {
+      var p = prof(), before = JSON.stringify(p);
+      state.profile = { name: p.name || '', nameAr: p.nameAr || '', age: p.age || '', gender: p.gender || '', photo: '' };
+      try { if (typeof saveState === 'function') saveState(); } catch (err) { state.profile = JSON.parse(before); }
+      paintNames(); paintHero();
+      if (typeof render === 'function') render();
+      return;
+    }
+  }, true);
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'pfPhoto') takeFile(e.target.files && e.target.files[0]);
+  }, true);
+
+  // ---- the page in the app's own dispatcher, and its entry in More ----
+  try {
+    if (window.LB_T) window.LB_T['nav.profile'] = { ar: 'البروفايل', en: 'Profile', mix: 'Profile' };
+    if (window.PAGES && !window.PAGES.some(function (x) { return x[0] === 'profile'; })) {
+      window.PAGES.unshift(['profile', 'nav.profile']);
+    }
+  } catch (e) {}
+
+  var origRender = window.render;
+  if (typeof origRender === 'function') {
+    window.render = function () {
+      var r = origRender.apply(this, arguments);
+      try {
+        if (typeof tab === 'string' && tab === 'profile') {
+          var v = document.getElementById('view');
+          if (v && !v.querySelector('#pfName')) v.innerHTML = view();
+        }
+        paintNames();
+        paintHero();
+      } catch (e) {}
+      return r;
+    };
+  }
+  // The Profile row in the menu: the app builds that panel from its own page list, which is not
+  // reachable from here, so the row is added to the panel the moment the panel exists.
+  function markMenu() {
+    var panel = document.getElementById('menuPanel');
+    if (!panel) return;
+    var grid = panel.querySelector('.menugrid') || panel;
+    var btn = panel.querySelector('.menuitem[data-tab="profile"]');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menuitem';
+      btn.setAttribute('data-tab', 'profile');
+      btn.setAttribute('data-closemenu', '1');
+      btn.textContent = L('nav.profile', 'البروفايل', 'Profile');
+      grid.insertBefore(btn, grid.firstChild);
+    }
+    var p = prof();
+    if (p.photo && !btn.querySelector('img')) {
+      var im = document.createElement('img');
+      im.src = p.photo; im.alt = '';
+      im.style.cssText = 'width:20px;height:20px;border-radius:50%;object-fit:cover;margin-inline-end:8px;vertical-align:-5px';
+      btn.insertBefore(im, btn.firstChild);
+    }
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function () { try { markMenu(); } catch (e) {} })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
+  setTimeout(function () { try { paintNames(); paintHero(); markMenu(); } catch (e) {} }, 0);
 })();
 
 } catch (lbE) { window.__lbBlock2Err = { name: (lbE && lbE.name) || 'Error', message: (lbE && lbE.message) || String(lbE), stack: (lbE && lbE.stack) ? String(lbE.stack).split('\n')[0].slice(0, 200) : '' }; }
