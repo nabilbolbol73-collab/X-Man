@@ -6,13 +6,14 @@
    Nothing here reads, writes or clears localStorage. His ticks, meals, weights and the products he
    typed off a label live there, they belong to the app, and a new build must never touch them. */
 
-const CACHE = 'xprove-v71-1';
+const CACHE = 'xprove-v76-1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.png',
   './icon-192.png',
+  './badge-96.png',
   './icon-512.png',
   './icon-maskable.png',
   './icon-maskable-192.png',
