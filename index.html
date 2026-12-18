@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="03636174">
-<meta name="lb-last" content="00802345">
+<meta name="lb-full" content="03651431">
+<meta name="lb-last" content="00817208">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1795,6 +1795,13 @@ html.light .lbauthor{color:#a97430}
    paragraph, which put the leading count of "5 sessions · 91 working sets" at the far end and
    read the line backwards. English text, English direction. */
 .splitcard{direction:ltr;text-align:left}
+.swaptop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.swaptop .cap{margin:0;opacity:.75}
+.swapbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.swapbar .cap{margin:0}
+.lbpin{margin:0 0 12px}
+.lbpin b{display:inline}
+.lbpin .mini{margin-inline-start:8px;margin-top:6px}
 
 </style></head>
 <body>
@@ -1818,7 +1825,7 @@ html.light .lbauthor{color:#a97430}
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v77" data-d="18 Dec 2026" data-t="07:21">Xprove v77 - 18 Dec 2026, 07:21. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v79" data-d="18 Dec 2026" data-t="13:52">Xprove v79 - 18 Dec 2026, 13:52. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -5908,8 +5915,12 @@ window.ZIAD_DAYS = [
     return rec.sessions;
   }
   window.lbWorkFor = function (t, sk) { return workFor(t, sk); };
+  window.lbLogPin = lbLogPin;
+  // A day he is filling in late: the page is pinned to that date, so the sets he logs land on it
+  // rather than on today. Nothing else reads this.
+  function lbLogPin(){ try { return (state && state.lbLogDay) || null; } catch (e) { return null; } }
   function workFor(t, sk) {
-    var sessions = sessionsOf(t.dateKey);
+    var sessions = sessionsOf(lbLogPin() || t.dateKey);
     var key = sk || (sessionKey((PLAN.days[t.index] || {}).session) || 'push');
     if (!sessions[key]) sessions[key] = { moves: {}, running: false, startedAt: 0, elapsed: 0 };
     var w = sessions[key];
@@ -16424,6 +16435,290 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     }
     if (changed) saveState();
   } catch (e) {}
+})();
+
+/* ---- swapping the session between two days of the same week ----
+   He trained arms on a day the plan called shoulders. The dates do not move: only the session
+   does, and it moves for both days at once. The swap is stored as an override keyed by the date,
+   so every page that reads a day's session - Today, Train, the calendar, the analysis, the history
+   - reads the swapped one without knowing this file exists. */
+(function () {
+  // Arabic unless the interface is fully English, the same rule the rest of the app follows.
+  function T(en, ar) { return (window.LB_LANG && window.LB_LANG() === 'ar') ? ar : en; }
+  function st() {
+    try {
+      if (!state.lbSessionOverride) state.lbSessionOverride = {};
+      if (!state.lbSwaps) state.lbSwaps = {};
+      return { ov: state.lbSessionOverride, log: state.lbSwaps };
+    } catch (e) { return { ov: {}, log: {} }; }
+  }
+  // Put the overrides onto the plan's days, and put the plan's own session back for any day that
+  // has none. Idempotent: it is run before every render, so a reload or a plan change cannot lose
+  // a swap or leave a stale one behind.
+  function apply() {
+    try {
+      var s = st(), days = (PLAN && PLAN.days) || [];
+      for (var i = 0; i < days.length; i++) {
+        var d = days[i];
+        if (!d || !d.d) continue;
+        if (Object.prototype.hasOwnProperty.call(s.ov, d.d)) {
+          if (d.lbOrig == null) d.lbOrig = d.session;
+          if (d.session !== s.ov[d.d]) d.session = s.ov[d.d];
+        } else if (d.lbOrig != null) {
+          d.session = d.lbOrig; delete d.lbOrig;
+        }
+      }
+    } catch (e) {}
+  }
+  var baseRender = render;
+  render = function () { apply(); return baseRender.apply(this, arguments); };
+  apply();
+
+  function dkOf(t) { return t && t.dateKey; }
+  function dayAt(dk) {
+    var days = (PLAN && PLAN.days) || [];
+    for (var i = 0; i < days.length; i++) if (days[i] && days[i].d === dk) return { d: days[i], i: i };
+    return null;
+  }
+  function restOf(name) { try { return isRestName(name); } catch (e) { return false; } }
+  // A day counts as already logged when anything at all is on it: a set, a tick, a meal, a note.
+  function logged(dk) {
+    try {
+      var w = (state.work || {})[dk];
+      if (w && w.sessions) {
+        var ks = Object.keys(w.sessions);
+        for (var i = 0; i < ks.length; i++) {
+          var m = w.sessions[ks[i]] && w.sessions[ks[i]].moves;
+          if (m && Object.keys(m).length) return true;
+        }
+      }
+      var c = (state.checks || {})[dk];
+      if (c && Object.keys(c).length) return true;
+      var e = (state.eats || {})[dk];
+      if (e && e.length) return true;
+      var ss = state.sessions || {};
+      var kk = Object.keys(ss);
+      for (var j = 0; j < kk.length; j++) if (ss[kk[j]] === dk) return true;
+    } catch (er) {}
+    return false;
+  }
+  function weekOf(t) {
+    var days = (PLAN && PLAN.days) || [];
+    var idx = t && typeof t.index === 'number' ? t.index : -1;
+    if (idx < 0) return [];
+    var ws = idx - (idx % 7), out = [];
+    for (var i = ws; i < Math.min(ws + 7, days.length); i++) if (i !== idx) out.push({ d: days[i], i: i });
+    return out;
+  }
+  function openSwapSheet() {
+    var t = planToday(), s = document.getElementById('sheet');
+    if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.appendChild(s); }
+    s.className = 'sheet is-open';
+    var arUI = !!(window.LB_LANG && window.LB_LANG() === 'ar');
+    var rows = weekOf(t), html = '';
+    var todayName = (PLAN.days[t.index] || {}).session || '';
+    rows.forEach(function (x) {
+      var nm = (x.d && x.d.session) || 'Rest';
+      var isRest = restOf(nm);
+      var done = logged(x.d.d);
+      var can = !isRest && !done;
+      html += '<li><button type="button" class="findrow" ' + (can ? 'data-swappick="' + esc(x.d.d) + '"' : 'disabled aria-disabled="true"') + '>' +
+        '<span class="fn">' + esc(shortDate(new Date(utc(x.d.d)))) + ' \u00b7 ' + esc(nm) + '</span>' +
+        '<span class="fm">' + esc(done ? T('already logged', '\u0645\u0633\u062c\u0644 \u0628\u0627\u0644\u0641\u0639\u0644') : (isRest ? T('a rest day', '\u064a\u0648\u0645 \u0631\u0627\u062d\u0629') : (can ? T('swap with this day', '\u0628\u062f\u0651\u0644 \u0645\u0639 \u0627\u0644\u064a\u0648\u0645 \u062f\u0647') : ''))) + '</span></button></li>';
+    });
+    if (!rows.length) html = '<li><p class="cap">' + esc(T('This week has no other day to swap with.', '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u062f\u0647 \u0645\u0641\u064a\u0647\u0648\u0634 \u064a\u0648\u0645 \u062a\u0627\u0646\u064a \u0644\u0644\u062a\u0628\u062f\u064a\u0644.')) + '</p></li>';
+    s.innerHTML = '<div class="sheetcard" role="dialog" aria-modal="true" dir="' + (arUI ? 'rtl' : 'ltr') + '" aria-label="Swap this session">' +
+      '<div class="sheethead"><div><p class="label">' + esc(T('Swap', '\u062a\u0628\u062f\u064a\u0644')) + '</p><h3>' + esc(shortDate(t.date)) + ' \u00b7 ' + esc(todayName) + '</h3></div>' +
+      '<button type="button" class="sheetx" data-sheetclose="1" aria-label="Close">\u2715</button></div>' +
+      '<p class="cap">' + esc(T('Only this week, and only a day with nothing logged on it. The dates stay where they are; the two sessions trade places.', '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u062f\u0647 \u0628\u0633. \u0648\u0645\u0641\u064a\u0634 \u062a\u0628\u062f\u064a\u0644 \u0645\u0639 \u064a\u0648\u0645 \u0641\u064a\u0647 \u062d\u0627\u062c\u0629 \u0645\u0633\u062c\u0644\u0629. \u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e \u0628\u062a\u0641\u0636\u0644 \u0632\u064a \u0645\u0627 \u0647\u064a\u060c \u0648\u0627\u0644\u062a\u0645\u0631\u064a\u0646\u064a\u0646 \u0628\u064a\u062a\u0628\u0627\u062f\u0644\u0648\u0627.')) + '</p>' +
+      '<ul class="swaplist">' + html + '</ul></div>';
+    s.dataset.mode = 'swap';
+  }
+  function closeSheet() {
+    var s = document.getElementById('sheet');
+    if (s) { s.className = 'sheet'; s.innerHTML = ''; delete s.dataset.mode; }
+  }
+  function doSwap(otherDk) {
+    var t = planToday(), a = dayAt(t.dateKey), b = dayAt(otherDk);
+    if (!a || !b) return false;
+    if (logged(a.d.d) || logged(b.d.d)) return false;
+    var s = st();
+    var sa = a.d.session, sb = b.d.session;
+    s.ov[a.d.d] = sb; s.ov[b.d.d] = sa;
+    s.log[a.d.d] = { from: sa, to: sb, with: b.d.d, at: Date.now() };
+    s.log[b.d.d] = { from: sb, to: sa, with: a.d.d, at: Date.now() };
+    state.lbSwapUndo = { a: a.d.d, b: b.d.d };
+    try { saveState(); } catch (e) {}
+    closeSheet();
+    try { render(); window.scrollTo(0, 0); } catch (e) {}
+    return true;
+  }
+  function undoSwap() {
+    var u = state.lbSwapUndo;
+    if (!u) return false;
+    var s = st();
+    delete s.ov[u.a]; delete s.ov[u.b];
+    delete s.log[u.a]; delete s.log[u.b];
+    state.lbSwapUndo = null;
+    try { saveState(); } catch (e) {}
+    try { render(); window.scrollTo(0, 0); } catch (e) {}
+    return true;
+  }
+  // The undo stays until either of the two days has something logged, then it goes on its own.
+  function undoBar() {
+    var u = state.lbSwapUndo;
+    if (!u) return '';
+    if (logged(u.a) || logged(u.b)) { state.lbSwapUndo = null; try { saveState(); } catch (e) {} return ''; }
+    return '<div class="swapbar"><button type="button" class="mini" data-swapundo="1">' + esc(T('Undo the swap', '\u0631\u062c\u0651\u0639 \u0627\u0644\u062a\u0628\u062f\u064a\u0644')) + '</button>' +
+      '<span class="cap">' + esc(T(shortDate(new Date(utc(u.a))) + ' and ' + shortDate(new Date(utc(u.b))) + ' go back to the sessions the plan gave them. It stays until one of them has something logged.',
+        shortDate(new Date(utc(u.a))) + ' \u0648' + shortDate(new Date(utc(u.b))) + ' \u064a\u0631\u062c\u0639\u0648\u0627 \u0644\u0644\u062a\u0645\u0631\u064a\u0646 \u0627\u0644\u0644\u064a \u0627\u0644\u062e\u0637\u0629 \u062d\u062f\u062f\u062a\u0647. \u0648\u0628\u064a\u0641\u0636\u0644 \u0644\u062d\u062f \u0645\u0627 \u064a\u062a\u0633\u062c\u0644 \u062d\u0627\u062c\u0629 \u0641\u064a \u0648\u0627\u062d\u062f \u0645\u0646\u0647\u0645.')) + '</span></div>';
+  }
+  // The control sits beside the session name on Today, and the undo bar right under it.
+  var baseToday = viewToday;
+  viewToday = function () {
+    var h = baseToday.apply(this, arguments);
+    var t = planToday();
+    if (t && !t.pre) {
+      var nm = (PLAN.days[t.index] || {}).session || '';
+      if (!restOf(nm)) {
+        var anchor = '<p class="label">';
+        var bar = '<div class="swaptop"><button type="button" class="mini" data-swapopen="1">' + esc(T('Swap this session', '\u0628\u062f\u0651\u0644 \u0627\u0644\u062a\u0645\u0631\u064a\u0646')) + '</button>' +
+          '<span class="cap">' + esc(nm) + '</span></div>' + undoBar();
+        var at = h.indexOf(anchor);
+        if (at > -1) h = h.slice(0, at) + bar + h.slice(at);
+      }
+    }
+    return h;
+  };
+  document.addEventListener('click', function (e) {
+    var t2 = e.target;
+    if (!t2 || !t2.closest) return;
+    if (t2.closest('[data-swapopen]')) { openSwapSheet(); return; }
+    if (t2.closest('[data-swapundo]')) { undoSwap(); return; }
+    var pick = t2.closest('[data-swappick]');
+    if (pick) { doSwap(pick.getAttribute('data-swappick')); return; }
+  }, false);
+  window.lbSwapOpen = openSwapSheet;
+  window.lbSwapDo = doSwap;
+  window.lbSwapUndo = undoSwap;
+  window.lbSwapApply = apply;
+})();
+
+/* ---- filling in a day he did not actually miss ----
+   The skipped strip is a button: tapping it opens the day it names, pinned to that date, with the
+   session the plan gave it, ready to log. The first thing logged on it marks the day done, so it
+   stops being counted as skipped - not as a new skip. The cross still just puts the strip away. */
+(function () {
+  function T(en, ar) { return (window.LB_LANG && window.LB_LANG() === 'ar') ? ar : en; }
+  function pin() { try { return (state && state.lbLogDay) || null; } catch (e) { return null; } }
+  // Held in memory only, never saved: opening a day and leaving it again writes nothing to storage.
+  function setPin(dk) { try { state.lbLogDay = dk || null; } catch (e) {} }
+  function dayAt(dk) {
+    var days = (PLAN && PLAN.days) || [];
+    for (var i = 0; i < days.length; i++) if (days[i] && days[i].d === dk) return days[i];
+    return null;
+  }
+  function hasWork(dk) {
+    try {
+      var w = (state.work || {})[dk];
+      if (!w || !w.sessions) return false;
+      var ks = Object.keys(w.sessions);
+      for (var i = 0; i < ks.length; i++) {
+        var m = w.sessions[ks[i]] && w.sessions[ks[i]].moves;
+        if (m && Object.keys(m).length) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  // The first thing logged on a day he filled in late makes it a day that was done, so the skipped
+  // walk stops counting it. The session number comes from the same list the strip is drawn from.
+  function markDone() {
+    var dk = pin();
+    if (!dk || !hasWork(dk)) return false;
+    try {
+      var t = planToday();
+      var hit = (t.skipped || []).filter(function (s) { return s.date === dk; })[0];
+      if (!hit) return false;
+      state.sessions = state.sessions || {};
+      if (state.sessions[hit.n] === dk) return false;
+      state.sessions[hit.n] = dk;
+      saveState();
+      return true;
+    } catch (e) { return false; }
+  }
+  function openDay(dk) {
+    var d = dayAt(dk);
+    if (!d) return false;
+    var key = '';
+    try { key = sessionKey(d.session) || ''; } catch (e) {}
+    setPin(dk);
+    try { if (key) trainPick = key; tab = 'train'; message = ''; render(); window.scrollTo(0, 0); } catch (e) { return false; }
+    return true;
+  }
+  function backToToday() {
+    setPin(null);
+    try { render(); window.scrollTo(0, 0); } catch (e) {}
+  }
+  // The strip that says which day he is logging, and the way back to today.
+  var baseRender = render;
+  render = function () {
+    var out = baseRender.apply(this, arguments);
+    try {
+      if (markDone()) { out = baseRender.apply(this, arguments); }
+      var dk = pin();
+      if (dk && tab === 'train') {
+        var v = document.getElementById('view');
+        var d = dayAt(dk);
+        if (v && d && !document.getElementById('lbpinbar')) {
+          var bar = document.createElement('div');
+          bar.id = 'lbpinbar';
+          bar.className = 'note lbpin';
+          bar.innerHTML = '<b>' + esc(T('Logging ' + shortDate(new Date(utc(dk))), 'بتسجّل يوم ' + shortDate(new Date(utc(dk))))) + '</b>' +
+            esc(T(' \u00b7 ' + d.session + '. What you log here goes on that day, not today.', ' \u00b7 ' + d.session + '. اللي هتسجله هنا بيروح على اليوم ده، مش النهاردة.')) +
+            ' <button type="button" class="mini" data-logpinback="1">' + esc(T('Back to today', 'ارجع للنهاردة')) + '</button>';
+          v.insertBefore(bar, v.firstChild);
+        }
+      } else if (!dk) {
+        var old = document.getElementById('lbpinbar');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+      }
+    } catch (e) {}
+    return out;
+  };
+  // A pin only ever lives on the Train page: leaving it puts the page back on today, so no set can
+  // land on a date he is not looking at.
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-logpinback]')) { backToToday(); return; }
+    var tabBtn = t.closest('[data-lbbar]');
+    if (tabBtn && tabBtn.getAttribute('data-lbbar') !== 'train' && pin()) { setPin(null); }
+  }, false);
+  // The strip itself: the summary is now the way into that day. The cross is unchanged.
+  var sumHandler = true;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var sum = t.closest('[data-lbnsum]');
+    if (!sum) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var note = document.getElementById('lbskipnote');
+    var body = document.getElementById('lbnbody');
+    if (body) { body.setAttribute('hidden', ''); }
+    if (note) note.classList.remove('open');
+    sum.setAttribute('aria-expanded', 'false');
+    try {
+      var t2 = planToday();
+      var last = (t2.skipped || [])[t2.skipped.length - 1];
+      if (last) openDay(last.date);
+    } catch (er) {}
+  }, true);   // capture, so the old expand-the-note handler never runs
+  // A pin is a thing he is doing right now, not a saved setting: a fresh open always starts on
+  // today rather than on a day he filled in yesterday.
+  try { if (state && state.lbLogDay) { state.lbLogDay = null; saveState(); } } catch (e) {}
+  window.lbOpenSkippedDay = openDay;
+  window.lbLogPinBack = backToToday;
 })();
 
 } catch (lbE) { window.__lbBlock2Err = { name: (lbE && lbE.name) || 'Error', message: (lbE && lbE.message) || String(lbE), stack: (lbE && lbE.stack) ? String(lbE.stack).split('\n')[0].slice(0, 200) : '' }; }
