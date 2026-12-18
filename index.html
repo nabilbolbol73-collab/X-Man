@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="03499255">
-<meta name="lb-last" content="00989305">
+<meta name="lb-full" content="03503331">
+<meta name="lb-last" content="00993335">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1044,7 +1044,7 @@ ul.items .ar, .findrow .fa, .mealhead .ar{margin-top:2px}
 .lgrx{appearance:none;border:0;background:transparent;color:#b9b0a3;font-size:0.75rem;line-height:1;padding:2px;cursor:pointer;min-height:22px}
 .lgrx.none{visibility:hidden}
 .lgreq{margin:4px 0 0;font-size:0.6875rem;opacity:.72;line-height:1.5}
-.lgreg{margin:2px 0;font:500 0.75rem/0.1333 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;opacity:.9}
+.lgreg{margin:3px 0;font:500 0.75rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;opacity:.9;display:block;white-space:normal;position:static}
 .lgrwarn{margin:6px 0 0;font-size:0.75rem;color:#e0a08a}
 
 /* the table fits the phone: no fixed columns, nothing clipped at the edge */
@@ -2035,7 +2035,7 @@ select::-ms-expand { display: none; }
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v192" data-d="18 Dec 2026" data-t="23:51">Xprove v192 - 18 Dec 2026, 23:51. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v192" data-d="19 Dec 2026" data-t="00:44">Xprove v192 - 19 Dec 2026, 00:44. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -7541,6 +7541,20 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
 
   // The suggestion is about the meal plan he still has in front of him: how many grams of which
   // remaining meal to take out so the day still lands on its targets after what he just ate.
+  // The sentence above the cuts has to agree with the equation printed on the same page. The day is
+  // over its target only when what he has eaten alone passes it; otherwise the honest statement is
+  // that the plan he still has in front of him, eaten on top of what he has had, would pass it.
+  function dayOverLine(eatenK, st){
+    var restK = Math.round(st.restK), tgt = st.fK.toLocaleString('en-US');
+    if (eatenK > st.fK + 0.5) {
+      return 'Eaten so far is ' + Math.round(eatenK) + ' kcal, already ' + Math.round(eatenK - st.fK) +
+        ' past the ' + tgt + ' kcal target, and the plan still has ' + restK + ' kcal left in it.';
+    }
+    return 'Eaten so far is ' + Math.round(eatenK) + ' kcal, ' + Math.round(st.fK - eatenK) +
+      ' short of the ' + tgt + ' kcal target, and the plan still has ' + restK +
+      ' kcal left in it: eating all of it would put the day ' + Math.round(eatenK + st.restK - st.fK) +
+      ' kcal past the target.';
+  }
   function trimPlanHTML(st){
     var eatenK = st.tickedK + st.logK, eatenP = st.tickedP + st.logP;
     // No plan, no target: the section says so instead of working from a figure that is not there.
@@ -7588,11 +7602,11 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       if (cuts.length > before) usedMeals++;
     }
     if (!cuts.length) {
-      return h + '<p>The day is running ' + trimK + ' kcal past its target, but every item left in the plan is protein-dense, ' +
+      return h + '<p>' + dayOverLine(eatenK, st) + ' Every item left in the plan is protein-dense, ' +
         'so taking that much out would drop you under the protein floor. The page will not suggest it. ' +
         'Leave the plan as it is and let today land high.</p>';
     }
-    h += '<p>The day is running ' + trimK + ' kcal past its target. Take out:</p><ul class="bullets">' +
+    h += '<p>' + dayOverLine(eatenK, st) + ' Take out:</p><ul class="bullets">' +
       cuts.map(function(x){ return '<li>' + esc(x.grams) + ' g of ' + esc(x.n) +
         (x.a ? ' (' + esc(x.a) + ')' : '') + ' from ' + esc(x.slot) + '</li>'; }).join('') + '</ul>';
     h += '<p class="cap">That takes ' + Math.round(cutK) + ' kcal off the plan and the day lands on ' +
@@ -8889,14 +8903,22 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     }
     Object.keys(byWeek).map(Number).sort(function (a, b) { return a - b; }).forEach(function (w) {
       var list = byWeek[w], logged = 0, kSum = 0, pSum = 0, planK = 0, planP = 0, ate = 0, skip = 0, unlogged = 0, items = 0, swaps = 0;
+      var ledK = 0, ledP = 0, ledReq = 0, ledReqP = 0, ledDays = 0;
       list.forEach(function (x) {
         var roll = lbDayRoll(x.dk, x.meals);
         var any = roll.ate + roll.skip + roll.swaps > 0;
         if (any) { logged++; kSum += roll.k; pSum += roll.p; planK += Number(x.planK) || 0; planP += Number(x.planP) || 0; }
         ate += roll.ate; skip += roll.skip; unlogged += roll.unlogged; items += roll.items; swaps += roll.swaps;
+        // the day's own ledger is the one figure the food page and the calorie page print for that day,
+        // so the week is added up from it and not from a second count that can disagree with it
+        var L = (window.lbLedger ? window.lbLedger(x.dk) : null);
+        if (L && L.req && L.eaten && L.eaten.k > 0) {
+          ledDays++; ledK += L.eaten.k; ledP += L.eaten.p || 0; ledReq += L.req.k || 0; ledReqP += L.req.p || 0;
+        }
       });
       out.push({ w: w, days: list.length, logged: logged, k: kSum, p: pSum, planK: planK, planP: planP,
-        ate: ate, skip: skip, unlogged: unlogged, items: items, swaps: swaps });
+        ate: ate, skip: skip, unlogged: unlogged, items: items, swaps: swaps,
+        ledK: ledK, ledP: ledP, ledReq: ledReq, ledReqP: ledReqP, ledDays: ledDays });
     });
     return out;
   }
@@ -8913,14 +8935,16 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     var maint = num(state.maintenance);
     h += rows.map(function (r) {
       var cover = r.logged + ' of ' + r.days + ' days logged';
-      var diff = r.k - r.planK;
-      var adh = r.items ? Math.round((r.ate + r.swaps) / (r.ate + r.skip + r.unlogged || 1) * 100) : null;
+      // eaten and swapped are both items of the week, so the share is that pair over every item the
+      // week had: the denominator has to hold the same items the numerator does, and it cannot pass 100
+      var diff = r.ledK - r.ledReq;
+      var adh = r.items ? Math.min(100, Math.round((r.ate + r.swaps) / r.items * 100)) : null;
       var body = '<div class="weekcard"><p class="label">Week ' + r.w + '</p>' +
         '<dl class="facts">' +
         '<div><dt>Days opened</dt><dd>' + cover + '</dd></div>' +
-        '<div><dt>Eaten on those days</dt><dd>' + Math.round(r.k) + ' kcal \u00b7 ' + f1b(r.p) + ' g protein</dd></div>' +
-        '<div><dt>The plan for the same days</dt><dd>' + Math.round(r.planK) + ' kcal \u00b7 ' + Math.round(r.planP) + ' g protein</dd></div>' +
-        '<div><dt>Above or below plan</dt><dd>' + ((r.logged === r.days && adh != null && adh >= 80) ? (diff >= 0 ? '+' : '') + Math.round(diff) + ' kcal' : 'not claimed: ' + (r.logged === r.days ? 'only ' + adh + '% of the week\u2019s items are recorded' : 'the week is not logged')) + '</dd></div>' +
+        '<div><dt>Eaten on those days</dt><dd>' + Math.round(r.ledK) + ' kcal \u00b7 ' + f1b(r.ledP) + ' g protein</dd></div>' +
+        '<div><dt>The plan for the same days</dt><dd>' + Math.round(r.ledReq) + ' kcal \u00b7 ' + Math.round(r.ledReqP) + ' g protein</dd></div>' +
+        '<div><dt>Above or below the day\u2019s target</dt><dd>' + ((r.logged === r.days && r.ledDays === r.days && adh != null && adh >= 80) ? (diff >= 0 ? '+' : '') + Math.round(diff) + ' kcal over ' + r.ledDays + ' days' : 'not claimed: ' + (r.logged === r.days ? 'only ' + adh + '% of the week\u2019s items are recorded' : 'the week is not logged')) + '</dd></div>' +
         '<div><dt>Adherence</dt><dd>' + (adh == null ? 'nothing logged' : adh + '% of the week\u2019s items eaten or swapped') + '</dd></div>' +
         '<div><dt>Items</dt><dd>' + r.ate + ' eaten \u00b7 ' + r.swaps + ' swapped \u00b7 ' + r.skip + ' skipped \u00b7 ' + r.unlogged + ' untouched</dd></div>' +
         '</dl>';
@@ -8930,8 +8954,8 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       } else if (!maint) {
         body += '<p class="cap">No surplus or deficit against maintenance is printed: this week is complete, but no maintenance estimate is stored. Put your maintenance calories on this page and the number appears.</p>';
       } else {
-        var s = r.k - maint * r.days;
-        body += '<p class="cap">Against a maintenance of ' + Math.round(maint) + ' kcal a day: ' + (s >= 0 ? 'a surplus of ' + Math.round(s) : 'a deficit of ' + Math.round(-s)) + ' kcal over ' + r.days + ' days.</p>';
+        var s = r.ledK - maint * r.ledDays;
+        body += '<p class="cap">Against a maintenance of ' + Math.round(maint) + ' kcal a day: ' + (s >= 0 ? 'a surplus of ' + Math.round(s) : 'a deficit of ' + Math.round(-s)) + ' kcal over ' + r.ledDays + ' days.</p>';
       }
       return body + '</div>';
     }).join('');
@@ -13801,12 +13825,23 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     });
     var rec = state.log && state.log[String(wk)] ? state.log[String(wk)] : null;
     var prev = state.log && state.log[String(wk - 1)] ? state.log[String(wk - 1)] : null;
-    return { wk: wk, keys: keys, due: due, done: done, skipped: skipped, loggedDays: loggedDays,
+    var weight = rec && rec.weight != null ? Number(rec.weight) : null;
+    var prevWeight = prev && prev.weight != null ? Number(prev.weight) : null;
+    var weigh = null;
+    try {
+      var wl = (window.lbWeighList ? window.lbWeighList() : []);
+      if (wl && wl.length && wl[0].kg != null) {
+        weigh = { kg: wl[0].kg, dk: wl[0].dk, week: wl[0].week };
+        weight = wl[0].kg;
+        prevWeight = (wl[1] && wl[1].kg != null) ? wl[1].kg : null;
+      }
+    } catch (e) { weigh = null; }
+    return { wk: wk, keys: keys, due: due, done: done, skipped: skipped, loggedDays: loggedDays, weigh: weigh,
       items: items, recorded: recorded, cover: items ? Math.round(recorded / items * 100) : 0,
       logK: loggedDays ? logK / loggedDays : null, logP: loggedDays ? logP / loggedDays : null,
       planK: loggedDays ? planK / keys.length : null, planP: loggedDays ? planP / keys.length : null,
-      weight: rec && rec.weight != null ? Number(rec.weight) : null,
-      prevWeight: prev && prev.weight != null ? Number(prev.weight) : null,
+      weight: weight,
+      prevWeight: prevWeight,
       waist: rec && rec.waist != null ? Number(rec.waist) : null,
       prevWaist: prev && prev.waist != null ? Number(prev.waist) : null };
   }
@@ -13839,7 +13874,8 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     }
     if (rate == null) {
       return { k: 'weigh', text: LBx('rev.d.weigh', 'Weigh in on Friday before you eat. The weight is the one number that decides whether the food changes.'),
-        why: LBx('rev.w.weigh', 'Because there is no weigh-in pair to read a rate from: this week and last week are needed.') };
+        why: LBx('rev.w.weigh', 'Because there is no weigh-in pair to read a rate from: this week and last week are needed.') +
+          (f.weigh && f.weigh.kg != null ? ' ' + esc('One weigh-in is on file: ' + Number(f.weigh.kg).toFixed(2) + ' kg on ' + f.weigh.dk + '.') : '') };
     }
     if (rate < -1) {
       return { k: 'add', text: LBx('rev.d.add', 'Add 200 kcal a day next week. You are losing faster than the plan intends.'),
@@ -13868,7 +13904,9 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
       (f.logK != null ? '<div><dt>' + esc(LBx('rev.kcal', 'Average a logged day')) + '</dt><dd>' + fig('', round(f.logK) + ' kcal') + '</dd></div>' : '') +
       (f.logP != null ? '<div><dt>' + esc(LBx('rev.prot', 'Protein a logged day')) + '</dt><dd>' + fig('', round(f.logP) + ' g') + '</dd></div>' : '') +
       (f.weight != null && f.prevWeight != null ? '<div><dt>' + esc(LBx('rev.weight', 'Weight this week / last')) + '</dt><dd>' + fig('', f.weight + ' / ' + f.prevWeight + ' kg') + '</dd></div>'
-        : '<div><dt>' + esc(LBx('rev.weight', 'Weight')) + '</dt><dd>' + esc(LBx('rev.noweight', 'no weigh-in pair yet')) + '</dd></div>') +
+        : '<div><dt>' + esc(LBx('rev.weight', 'Weight')) + '</dt><dd>' + esc(f.weight != null
+            ? 'one weigh-in: ' + Number(f.weight).toFixed(2) + ' kg' + (f.weigh && f.weigh.dk ? ' on ' + f.weigh.dk : ' this week') + ', a second one makes a rate'
+            : LBx('rev.noweight', 'no weigh-in yet')) + '</dd></div>') +
       (f.waist != null && f.prevWaist != null ? '<div><dt>' + esc(LBx('rev.waist', 'Waist this week / last')) + '</dt><dd>' + fig('', f.waist + ' / ' + f.prevWaist + ' cm') + '</dd></div>' : '') +
       '</dl>' +
       '<p class="cap">' + esc(LBx('rev.rule', 'One rule gives one decision: protein first if the week is more than 20 g short of it, then the weight rate - under 1% lost in a week is not fast enough to change anything, over 1% lost is too fast. A week with fewer than four logged days is not judged at all.')) + '</p>' +
@@ -19533,6 +19571,37 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   }
   function num(x) { var v = Number(x); return isFinite(v) ? v : 0; }
 
+  // A swap record can be as thin as a name and four zeros: the older build wrote it that way. The
+  // food's own row in the library carries the numbers, and the row's basis (a 330 ml bottle, a 200 g
+  // pot) is the serving, so the swap is counted from the row rather than read as nothing.
+  function rowOf(n) {
+    var L = (window.EG_FOODS || []);
+    for (var i = 0; i < L.length; i++) {
+      if (L[i] && L[i].n === n) return { k: L[i].k, p: L[i].p, c: L[i].cb, f: L[i].f, base: Number(L[i].base) || 100 };
+    }
+    var F = null;
+    try { F = (typeof FOOD !== 'undefined' && FOOD[n]) ? FOOD[n] : null; } catch (e) { F = null; }
+    if (F) return { k: F[3], p: F[4], c: F[0], f: F[1], base: 100 };
+    return null;
+  }
+  function swapParts(sw) {
+    var g = parseG(sw.q);
+    if (!(g > 0)) g = Number(sw.g) || 0;
+    var row = rowOf(sw.n);
+    if (!(g > 0) && row && row.base > 0) g = row.base;
+    var k = Number(sw.k) || 0, p = Number(sw.p) || 0;
+    var c = (sw.cb == null || sw.cb === '') ? null : Number(sw.cb);
+    var f = (sw.f == null || sw.f === '') ? null : Number(sw.f);
+    if (row && g > 0 && !(k > 0)) {
+      var fct = g / (row.base || 100);
+      k = (row.k == null ? 0 : row.k * fct);
+      if (!(p > 0)) p = (row.p == null ? 0 : row.p * fct);
+      if (!(c > 0)) c = (row.c == null ? c : row.c * fct);
+      if (!(f > 0)) f = (row.f == null ? f : row.f * fct);
+    }
+    return { g: g, k: k, p: p, c: c, f: f };
+  }
+
   // ---- every food, from his own plan's days, up to today ----
   function collect() {
     var today = planToday().dateKey;
@@ -19571,7 +19640,8 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
           if (rec.st === 'skip') return;             // skipped is a real zero, and it is not a serving
           if (rec.st === 'swap' && rec.sw) {
             var sw = rec.sw;
-            eat(row(sw.n, sw.a), parseG(sw.q), sw.k, sw.p, sw.cb, sw.f, dk, m, true);
+            var sp = swapParts(sw);
+            eat(row(sw.n, sw.a), sp.g, sp.k, sp.p, sp.c, sp.f, dk, m, true);
             return;
           }
           var mi = null;
