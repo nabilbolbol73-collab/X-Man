@@ -6,7 +6,7 @@
    Nothing here reads, writes or clears localStorage. His ticks, meals, weights and the products he
    typed off a label live there, they belong to the app, and a new build must never touch them. */
 
-const CACHE = 'xprove-v76-1';
+const CACHE = 'xprove-v77-1';
 const ASSETS = [
   './',
   './index.html',
@@ -77,4 +77,24 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => caches.match('./index.html'));
     })
   );
+});
+
+/* A tap on a notification has to land in the app, not in a browser tab.
+   The notification is shown by this worker, so the worker owns the tap: claim the event, look for a
+   window that is already this app and focus it, and only when there is none open the app's own start
+   URL. Nothing else is done with the event, so nothing else gets to open a page. */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const scope = self.registration.scope;
+  const start = new URL('./', scope).href;
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of open) {
+      if (client.url && client.url.indexOf(scope) === 0) {
+        try { return await client.focus(); } catch (e) { /* fall through to opening it */ }
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(start);
+    return null;
+  })());
 });

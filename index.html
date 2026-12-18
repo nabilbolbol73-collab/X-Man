@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="03632712">
-<meta name="lb-last" content="00799235">
+<meta name="lb-full" content="03636174">
+<meta name="lb-last" content="00802345">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1791,6 +1791,10 @@ html.light .lbauthor{color:#a97430}
 .findrow .fm{unicode-bidi:plaintext}
 .findacts{display:flex;gap:6px;align-items:center;margin:-4px 0 10px;padding-inline-start:2px}
 .findacts .mini{font-size:11px;padding:5px 9px}
+/* The splits library is written in English. In the Arabic interface the card sat in an RTL
+   paragraph, which put the leading count of "5 sessions · 91 working sets" at the far end and
+   read the line backwards. English text, English direction. */
+.splitcard{direction:ltr;text-align:left}
 
 </style></head>
 <body>
@@ -1814,7 +1818,7 @@ html.light .lbauthor{color:#a97430}
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v76" data-d="17 Dec 2026" data-t="02:03">Xprove v76 - 17 Dec 2026, 02:03. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v77" data-d="18 Dec 2026" data-t="07:21">Xprove v77 - 18 Dec 2026, 07:21. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -1967,7 +1971,7 @@ html.light .lbauthor{color:#a97430}
     'food.ramp':    { ar: '\u0623\u0633\u0627\u0628\u064a\u0639 \u0627\u0644\u062a\u062f\u0631\u062c 1-4: \u0646\u0641\u0633 \u0623\u0643\u0644 \u0627\u0644\u062e\u0637\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629 \u0628\u0633 \u0627\u0644\u0646\u0634\u0648\u064a\u0627\u062a \u0623\u0642\u0644. \u0623\u0648\u0644 \u0623\u0631\u0628\u0639 \u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u0633\u062c\u0651\u0644\u0629 \u064a\u0648\u0645 \u0628\u064a\u0648\u0645 \u0641\u064a \u0627\u0644\u0643\u062a\u0627\u0628.',
                       en: 'Ramp weeks 1-4: the same meals as the core plan with the starch trimmed. Your first four weeks are dated day by day in the book.' },
     'bar.mini':     { ar: '\u0627\u0644\u0645\u062a\u0628\u0642\u064a: {k} \u0633\u0639\u0631\u0629 \u00b7 {c} \u0643\u0627\u0631\u0628', en: 'Left: {k} kcal \u00b7 {c} g carbs' },
-    'food.week':    { ar: '\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0643\u0648\u062a\u0634 {n}', en: 'Coach week {n}' },
+    'food.week':    { ar: '\u0627\u0644\u062a\u0646\u0634\u064a\u0641 \u00b7 \u0623\u0633\u0628\u0648\u0639 {n}', en: 'Cutting \u00b7 week {n}' },
     'meal.title':   { ar: '\u0627\u0644\u0648\u062c\u0628\u0629', en: 'Meal' },
     'meal.state':   { ar: '\u0627\u062a\u0627\u0643\u0644 {ate} \u0645\u0646 {items}{swaps}{skip}{unlogged}', en: '{ate} of {items} eaten{swaps}{skip}{unlogged}' },
     'meal.swapped': { ar: '\u0628\u062f\u0651\u0644\u062a\u0647', en: 'swapped' },
@@ -2068,7 +2072,7 @@ html.light .lbauthor{color:#a97430}
     'ui.dark':      { ar: '\u063a\u0627\u0645\u0642', en: 'Dark' },
     'ui.dayitems':  { ar: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629\u060c \u0635\u0646\u0641 \u0628\u0635\u0646\u0641', en: 'This day, item by item' },
     'ui.dayone':    { ar: '\u0623\u0648\u0644 \u064a\u0648\u0645 \u0628\u0639\u062f {n} \u064a\u0648\u0645', en: 'Day one in {n} days' },
-    'ui.coachweek': { ar: '\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0643\u0648\u062a\u0634 {n} \u00b7 {d}', en: 'Coach week {n} \u00b7 {d}' },
+    'ui.coachweek': { ar: '\u0627\u0644\u062a\u0646\u0634\u064a\u0641 \u00b7 \u0623\u0633\u0628\u0648\u0639 {n} \u00b7 {d}', en: 'Cutting \u00b7 week {n} \u00b7 {d}' },
     'ui.week':      { ar: '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 {n} \u00b7 {d}', en: 'Week {n} \u00b7 {d}' },
     'ui.noweight':  { ar: '\u062a\u0641\u0627\u062d\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0648\u0627\u0644\u0645\u0644\u0641 \u0645\u0627\u0628\u064a\u062f\u064a\u0634 \u0648\u0632\u0646\u0647\u0627', en: 'one apple, and the file gives no weight' },
     'ui.savedhere': { ar: '\u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062a \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u062d\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646\u060c \u0641\u064a \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0645\u0644\u0641 \u0646\u0641\u0633\u0647.', en: 'Ticks and numbers are saved on this phone, in this file\u2019s own storage.' },
@@ -3534,7 +3538,7 @@ function viewToday(){
     [LB('ui.finishes'), t.finish ? shortDate(t.finish) : LB('ui.lastday')]
   ]);
   if (day.fromBuiltin && !t.pre) h += '<div class="note"><b>The food is still the lean build plan\u2019s</b>' +
-    'Your coach\u2019s file has twelve weeks of meals in it and none of them has been read into the app yet, so the meals are the lean build plan\u2019s own, unchanged. They still count and they still log. The training above is your coach\u2019s.</div>';
+    'The cutting plan\u2019s file has twelve weeks of meals in it and none of them has been read into the app yet, so the meals are the lean build plan\u2019s own, unchanged. They still count and they still log. The training above is the cutting plan\u2019s.</div>';
   h += '<button type="button" class="mini" data-gofood="1">' + LB('dash.gofood') + '</button><p class="cap">' + LB('dash.foodlink') + '</p>';
   // Ramadan keeps its own tickable sittings here: it is a fasting structure, not a list of meals.
   const rday = ramadanDay(t.dateKey);
@@ -5278,6 +5282,10 @@ function videoFor(name) { return VIDEO_BY_NAME[String(name || '').trim()] || '';
                 return { n: i + 1, name: m[0], ar: m[1], sets: m[2], reps: m[3], rest: m[4], cues: [m[5]], video: videoFor(m[0]) };
             }),
         };
+        // The day also has to be resolvable by name, or the splits page cannot list it and the plan
+        // cannot point a day at it: sessionKey only knew the five names the handbook shipped with,
+        // so a split built on these sessions silently lost its card.
+        try { if (typeof SESSION_KEY !== 'undefined') { SESSION_KEY[name] = key; SESSION_KEY[key] = key; } } catch (e) {}
         if (TRAIN_NAMES.indexOf(name) < 0) TRAIN_NAMES.push(name);
     });
 })();
@@ -5338,6 +5346,10 @@ function videoFor(name) { return VIDEO_BY_NAME[String(name || '').trim()] || '';
                 return { n: i + 1, name: m[0], ar: m[1], sets: m[2], reps: m[3], rest: m[4], cues: [m[5]], video: videoFor(m[0]) };
             }),
         };
+        // The day also has to be resolvable by name, or the splits page cannot list it and the plan
+        // cannot point a day at it: sessionKey only knew the five names the handbook shipped with,
+        // so a split built on these sessions silently lost its card.
+        try { if (typeof SESSION_KEY !== 'undefined') { SESSION_KEY[name] = key; SESSION_KEY[key] = key; } } catch (e) {}
         if (TRAIN_NAMES.indexOf(name) < 0) TRAIN_NAMES.push(name);
     });
 })();
@@ -8597,7 +8609,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         ' <b id="restTime">' + lbmmss(restNow.endAt - Date.now()) + '</b>' +
         '<button type="button" class="mini ghost" data-reststop="1">Stop</button></div>'
       : '<div class="restpill idle" id="restPill"><span class="dot"></span>No rest running</div>';
-    h += facts([['Focus', tr.focus], ['Working sets', String(tr.sets)], ['Time', tr.minutes + ' min'], ['Reps in reserve', tr.rir || 'as the coach wrote it']]);
+    h += facts([['Focus', tr.focus], ['Working sets', String(tr.sets)], ['Time', tr.minutes + ' min'], ['Reps in reserve', tr.rir || 'as the plan states it']]);
     h += '<p>' + esc(tr.warmup) + '</p>';
     h += '<p class="label">' + (isToday ? 'This is today\u2019s session' : 'A session in your week') + '</p><h2>' + esc(tr.name) + '</h2>';
     // The full movement block: sets and reps, rest with its timer, cues, the video or the honest
@@ -8681,12 +8693,16 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     { name: 'Full body', days: ['Full Body'], note: 'Three days, the whole body each time.',
       week: ['Sat', 'Mon', 'Wed'],
       why: 'Three sessions with a rest day between each (Sun, Tue, Thu off), which is the same spacing as the handbook\u2019s three-session weeks.' },
-    { name: 'One muscle a day', days: ['Chest & Biceps', 'Back & Triceps', 'Shoulders', 'Full Arms', 'Legs'],
-      note: 'Five days in his own order: chest with biceps, back with triceps, shoulders, full arms, legs.',
+    { name: 'Pro split', days: ['Chest & Biceps', 'Back & Triceps', 'Shoulders', 'Full Arms', 'Legs'],
+      note: 'Five days, one muscle group a day, in his own order: chest with biceps, back with triceps, shoulders, full arms, legs.',
       week: ['Sat', 'Sun', 'Tue', 'Wed', 'Fri'],
       why: 'His own sequence: Chest and biceps, Back and triceps, Rest, Shoulders, Full arms, Rest, Legs. The two rest days sit where he put them \u2014 after back-and-triceps, and after full arms \u2014 so on a Saturday-to-Friday week that is Sat, Sun, rest, Tue, Wed, rest, Fri.' },
-    { name: 'Ziad \u2014 D1 to D5', days: ['D1 \u2014 Chest & Triceps', 'D2 \u2014 Back & Biceps', 'D3 \u2014 Shoulders', 'D4 \u2014 Arm day', 'D5 \u2014 Leg day'],
-      note: 'His current coach\u2019s programme, read from his own file: five days, sets, reps, the tempo column, 1.5 minutes between exercises.',
+    { name: 'Push / Pull / Legs + Upper / Lower', days: ['Push', 'Pull', 'Legs A', 'Upper', 'Legs B'],
+      note: 'One rotation of five sessions: push, pull, legs, upper, lower. Not two systems side by side.',
+      week: ['Sat', 'Sun', 'Tue', 'Wed', 'Fri'],
+      why: 'Five sessions in one order: push, pull, legs, then upper and lower to hit everything a second time in the week. Rest days are Mon and Thu, and Fri is the lighter upper/lower day before the weekend. It is one rotation, so no session is repeated twice in the same week the way it is in a pure push/pull/legs or a pure upper/lower week.' },
+    { name: 'Cutting \u2014 D1 to D5', days: ['D1 \u2014 Chest & Triceps', 'D2 \u2014 Back & Biceps', 'D3 \u2014 Shoulders', 'D4 \u2014 Arm day', 'D5 \u2014 Leg day'],
+      note: 'The cutting programme he is running now, read from his own file: five days, sets, reps, the tempo column, 1.5 minutes between exercises.',
       week: null,
       why: 'The file gives no weekly mapping, so you pick the weekdays and the five sessions run D1 to D5 in order. One exercise on D3 has not been read off the page yet and is named as unread rather than filled in.' },
     { name: 'PPL \u2014 Coach Omar (old)', days: ['Push (Coach)', 'Pull (Coach)', 'Legs (Coach)', 'Abs (Coach)'],
@@ -8959,7 +8975,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   } catch (e) {}
 
 
-  // ---- Ziad's programme, read from his own file: D1 to D5, sets, reps, the tempo column and the
+  // ---- the coach's programme, read from his own file: D1 to D5, sets, reps, the tempo column and the
   // 1.5-minute rest between exercises. A movement the file has but that has not been read off the
   // page yet is named as unread rather than filled in.
   var ZIAD_KEYS = [];
@@ -9012,7 +9028,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (exists) { try { saveState(); } catch (e) {} return; }
     var meals = [{ slot: 'Meal 1', time: '', items: [] }];
     var plan = {
-      id: 'ziad-plan', name: "Ziad's plan \u2014 D1 to D5",
+      id: 'ziad-plan', name: "Cutting \u2014 D1 to D5",
       start: '2026-12-11', weeks: 4, totalDays: 28, v: 2,
       createdAt: new Date().toISOString(),
       targets: { kcal: null, protein: null, pending: 'the weekly targets come from the nutrition weeks in his file and are not extracted yet' },
@@ -10557,7 +10573,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
 
 window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "protein": 172, "carbs": 124, "fat": 61, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cucumber", "ar": "خيار", "g": 100}, {"n": "Carrot", "ar": "جزر", "g": 50}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}]}], "notes": ["The green apple in meal 3 has no weight on the page (the photo shows a whole apple)."]}, {"w": 2, "ar": "الأسبوع الثاني", "kcal": 1604, "protein": 168, "carbs": 160, "fat": 32, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page.", "The 10 g in meal 2 says only \"زبدة\" (butter); other weeks say بلدي (baladi)."]}, {"w": 3, "ar": "الأسبوع الثالث", "kcal": 1806, "protein": 155, "carbs": 104, "fat": 71, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 5}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["The pear in meal 3 has no weight on the page."]}, {"w": 4, "ar": "الأسبوع الرابع", "kcal": 1700, "protein": 145, "carbs": 98, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["زيادي لايت 80 g is not in the Egyptian table or the brand list, so it is carried with no figures until a label is read.", "The green apple in meal 3 has no weight on the page."]}, {"w": 5, "ar": "الأسبوع الخامس", "kcal": 1668, "protein": 172, "carbs": 118, "fat": 58, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Celery", "ar": "كرفس", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 100}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 3 says only \"كبدة\" (liver) with no animal named; I read it as chicken liver, which is what week 1 names.", "The green apple in meal 3 has no weight on the page."]}, {"w": 6, "ar": "الأسبوع السادس", "kcal": 1620, "protein": 161, "carbs": 169, "fat": 37, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Tomato", "ar": "طماطم", "g": 100}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 5}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 3 says \"خس او خيار\" — 100 g of lettuce OR cucumber, a choice the page leaves open; it is carried as lettuce.", "The green apple in meal 3 has no weight on the page."]}, {"w": 7, "ar": "الأسبوع السابع", "kcal": 1712, "protein": 150, "carbs": 144, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}]}], "notes": ["Meal 1 and meal 3 say \"خس او خيار\" — lettuce OR cucumber, a choice; carried as lettuce.", "The grilled fish has no species on the page.", "زيادي لايت 80 g has no figures in either table.", "The green apple has no weight on the page."]}, {"w": 8, "ar": "الأسبوع الثامن", "kcal": 1696, "protein": 150, "carbs": 102, "fat": 65, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Celery", "ar": "كرفس", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The pear in meal 3 has no weight on the page."]}, {"w": 9, "ar": "الأسبوع التاسع", "kcal": 1600, "protein": 158, "carbs": 119, "fat": 56, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 3 says only \"كبدة\" (liver); read as chicken liver.", "The green apple in meal 3 has no weight on the page."]}, {"w": 10, "ar": "الأسبوع العاشر", "kcal": 1600, "protein": 169, "carbs": 121, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["The green apple in meal 3 has no weight on the page."]}, {"w": 11, "ar": "الأسبوع الحادي عشر", "kcal": 1610, "protein": 173, "carbs": 152, "fat": 34, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك سلمون / بوري / بلطي", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Bell pepper, green", "ar": "فلفل", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 2 names the fish as \"سلمون / بوري / بلطي\" — salmon, mullet or tilapia, a choice; carried as mullet.", "Meal 2 says only \"فلفل\" (pepper); carried as green bell pepper.", "The green apple in meal 3 has no weight on the page."]}, {"w": 12, "ar": "الأسبوع الثاني عشر", "kcal": 1685, "protein": 141, "carbs": 97, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page."]}];
 
-/* ---- Ziad's calendar: the plan he runs from Sat 12 Dec 2026 to Thu 7 Jan 2027 ----
+/* ---- the coach's calendar: the plan he runs from Sat 12 Dec 2026 to Thu 7 Jan 2027 ----
    He trains two days, then rests, then trains two, then rests. The sessions run in his own order
    inside each cycle, chest, back, shoulders, arms, legs, so legs close the cycle and arms come
    straight before them; they carry on across each rest day. The dates are fixed dates, not a weekly
@@ -10571,7 +10587,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
    The food for these days is the lean build plan's own, unchanged, because his coach's twelve
    weeks of meals are in the file but are not read into the app yet. Nothing here is made up.
    When the last day passes the app moves itself to the lean build plan, which starts Fri 8 Jan
-   2027, and Ziad's plan closes as its own frozen record. */
+   2027, and the coach's plan closes as its own frozen record. */
 (function () {
   var SCHED = [
     ['2026-12-12', 'D4'], ['2026-12-13', 'Rest'], ['2026-12-14', 'D5'], ['2026-12-15', 'D1'],
@@ -10683,7 +10699,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
   function basePlan() {
     var meals = [{ slot: 'Meal 1', time: '', items: [] }];
     return {
-      id: 'ziad-plan', name: 'Ziad\u2019s plan \u2014 D1 to D5',
+      id: 'ziad-plan', name: 'Cutting \u2014 D1 to D5',
       start: FIRST, weeks: 4, totalDays: SCHED.length, v: 2,
       targets: { kcal: (window.ZIAD_WEEKS && window.ZIAD_WEEKS[8] || {}).kcal || null,
                  protein: (window.ZIAD_WEEKS && window.ZIAD_WEEKS[8] || {}).protein || null },
@@ -10697,7 +10713,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
       schedule: SCHED.map(function (r) { return { d: r[0], s: r[1] }; }),
       note: 'Two training days, then a rest, from Sat 12 Dec 2026 to Thu 7 Jan 2027, ending on ' + FULL.D1 + '. ' +
         'The sessions run in your order, chest, back, shoulders, arms, legs, and carry on across each rest day. ' +
-        'The food follows his coach\u2019s weeks from week 9 on 12 Dec, turning every Saturday: 9, 10, 11, 12. ' +
+        'The food follows the cutting weeks from week 9 on 12 Dec, turning every Saturday: 9, 10, 11, 12. ' +
         'These are fixed dates: changing the start date here does not move them.'
     };
   }
@@ -10761,7 +10777,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
   }
 
   // The handover: from the day after his last session the running plan is the lean build plan, whose
-  // first day is Fri 8 Jan 2027. Ziad's plan is kept as its own record by the plan pages.
+  // first day is Fri 8 Jan 2027. The coach's plan is kept as its own record by the plan pages.
   function handover() {
     if (state.activePlanId !== 'ziad-plan') return false;
     if (state.ziadHandedTo) return false;
@@ -11092,7 +11108,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     if (!tk || !tp) return null;
     var ks = Math.max(0, 100 - Math.round(Math.abs(e.kcal - tk) / tk * 100));
     var ps = Math.max(0, 100 - Math.round(Math.abs(e.protein - tp) / tp * 100));
-    var why = 'you logged ' + num(e.kcal) + ' kcal and ' + f1(e.protein) + ' g protein against the coach week ' +
+    var why = 'you logged ' + num(e.kcal) + ' kcal and ' + f1(e.protein) + ' g protein against the cutting week ' +
       e.day.week + ' target of ' + num(tk) + ' kcal and ' + tp + ' g.';
     if (e.blank) why += ' ' + e.blank + (e.blank === 1 ? ' item has' : ' items have') + ' no figures in the file, so ' +
       (e.blank === 1 ? 'it adds' : 'they add') + ' nothing here.';
@@ -11163,7 +11179,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
           '<div class="anwhy">' + esc(x.why) + '</div></div>';
       }
       return '<div class="ancard"><div class="anhead"><div><div class="antitle">' + esc(shortDate(dateOf(dk))) + '</div>' +
-        '<div class="ansub">' + esc(day.session) + ' \u00b7 coach week ' + weekNo + (isToday ? ' \u00b7 today' : '') + '</div></div></div>' +
+        '<div class="ansub">' + esc(day.session) + ' \u00b7 cutting week ' + weekNo + (isToday ? ' \u00b7 today' : '') + '</div></div></div>' +
         '<div class="anblocks">' + block('Sleep', sl, 'No night logged for this day.') +
         block('Training', tr, 'Nothing logged for this day.') +
         block('Food', fd, 'Nothing eaten is logged for this day.') + '</div>' +
@@ -11179,9 +11195,9 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
       '<p class="cap">Each average is over the days that have data for that column only. A day with nothing logged is left out, not counted as a zero.</p>';
     h += rows || '<p class="cap">The plan has not started yet, so there is no day to score.</p>';
     h += '<p class="label">How the three are worked out</p><h2>The rules</h2><ul class="bullets">' +
-      '<li><b>Sleep</b> is the hours you logged against a 7 to 9 hour band: inside it is 100%, below it is your hours over 7, and above it loses 12 points an hour. That band is a general guideline, not a figure from Ziad\u2019s file.</li>' +
+      '<li><b>Sleep</b> is the hours you logged against a 7 to 9 hour band: inside it is 100%, below it is your hours over 7, and above it loses 12 points an hour. That band is a general guideline, not a figure from the plan\u2019s own file.</li>' +
       '<li><b>Training</b> is the sets you logged against the sets the plan\u2019s own session for that day asks for, so a session that beats the set count shows over 100%. A rest day the plan gives you is 100% when you rest: it is never a zero and never a miss.</li>' +
-      '<li><b>Food</b> is the calories and protein you logged against that day\u2019s coach week target, each scored as 100 less the percentage you were off, and the day is the average of the two.</li>' +
+      '<li><b>Food</b> is the calories and protein you logged against that day\u2019s cutting week target, each scored as 100 less the percentage you were off, and the day is the average of the two.</li>' +
       '<li>Nothing is carried forward. A day with no entry stays empty rather than borrowing another day\u2019s number.</li></ul>';
     return h;
   };
@@ -15365,7 +15381,9 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
    Permission is asked at the two moments it makes sense: when he starts a rest, and when he turns
    reminders on. Never on load. */
 (function () {
-  function T(en, ar) { return (window.LB_LANG && window.LB_LANG() === 'ar') ? ar : en; }
+  // English only when the interface is fully English. Mix mode reads Arabic, so it gets the Arabic
+  // line: a notification is a sentence, not a label, and half of one reads wrong.
+  function T(en, ar) { return (window.LB_LANG && window.LB_LANG() === 'en') ? en : ar; }
   function nst() { try { state.notify = state.notify || { on: false, asked: false, fired: {} }; } catch (e) { return { on: false, asked: false, fired: {} }; } return state.notify; }
   function supported() { try { return typeof Notification !== 'undefined'; } catch (e) { return false; } }
   function perm() { try { return supported() ? Notification.permission : 'unsupported'; } catch (e) { return 'unsupported'; } }
@@ -16377,6 +16395,35 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
       .observe(document.documentElement, { childList: true, subtree: true });
   }
   setTimeout(function () { try { paintNames(); paintHero(); markMenu(); } catch (e) {} }, 0);
+})();
+
+/* ---- the coach's name is out of the app ----
+   The strings the app builds now say "Coach", but a phone that has already opened it holds the old
+   name in what was saved: the plan's own title, the split that was applied, and the record of it.
+   Those are display strings, so they are rewritten once here. The plan id, the session keys and the
+   logged work are identifiers and are not touched: renaming them would orphan his history. */
+(function () {
+  // Matched by the shape of the title, not by the name itself: the name is not in this file any more,
+  // and any saved copy of it still ends in the same D1 to D5 tail.
+  var OLD = /\u2014 D1 to D5\s*$/;
+  var NAME = "Cutting \u2014 D1 to D5";
+  var changed = false;
+  function fix(o) {
+    try {
+      if (o && typeof o.name === 'string' && OLD.test(o.name) && o.name !== NAME) { o.name = NAME; changed = true; }
+    } catch (e) {}
+  }
+  try {
+    (state.customPlans || []).forEach(fix);
+    (state.planRecords || []).forEach(fix);
+    if (state.planOrigin && typeof state.planOrigin.planName === 'string' && OLD.test(state.planOrigin.planName) && state.planOrigin.planName !== NAME) {
+      state.planOrigin.planName = NAME; changed = true;
+    }
+    if (state.splitApplied && typeof state.splitApplied.planName === 'string' && OLD.test(state.splitApplied.planName) && state.splitApplied.planName !== NAME) {
+      state.splitApplied.planName = NAME; changed = true;
+    }
+    if (changed) saveState();
+  } catch (e) {}
 })();
 
 } catch (lbE) { window.__lbBlock2Err = { name: (lbE && lbE.name) || 'Error', message: (lbE && lbE.message) || String(lbE), stack: (lbE && lbE.stack) ? String(lbE.stack).split('\n')[0].slice(0, 200) : '' }; }
