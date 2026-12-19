@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="03503331">
-<meta name="lb-last" content="00993335">
+<meta name="lb-full" content="03507496">
+<meta name="lb-last" content="00995877">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2035,7 +2035,7 @@ select::-ms-expand { display: none; }
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v192" data-d="19 Dec 2026" data-t="00:44">Xprove v192 - 19 Dec 2026, 00:44. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v192" data-d="19 Dec 2026" data-t="03:13">Xprove v192 - 19 Dec 2026, 03:13. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -2776,6 +2776,10 @@ function customPlanToday(p){
   var skippedToday = !pre && isTraining && !doneToday &&
     Number(((state && state.skips) || {})[dateKey]) === sessionNo;
   if (skippedToday) skipped.push({ date: dateKey, n: sessionNo });
+  // days before the person's own first recorded day are not days they missed
+  var lbFirst1 = (typeof lbFirstDayKey === 'function') ? lbFirstDayKey() : null;
+  if (!lbFirst1) skipped.length = 0;
+  else for (var lbSi1 = skipped.length - 1; lbSi1 >= 0; lbSi1--) if (skipped[lbSi1].date < lbFirst1) skipped.splice(lbSi1, 1);
   var week = Math.min(Math.floor(offset / 7) + 1, Math.ceil(total / 7));
   // The date the header prints is today's own date, not the date of the plan day it happens to hold.
   // A pause slides which plan day a date carries, and reading the date off that record put the header
@@ -2925,6 +2929,10 @@ function builtinPlanToday(){
   // registered on the card. One day per date, so the date alone is the key.
   const skippedToday = !pre && !restToday && !doneToday && !!Number(((state && state.skips) || {})[dateKey]);
   if (skippedToday) skipped.push({ date: dateKey, n: n });
+  // the same rule here: nothing before the person's own first day counts as a missed day
+  const lbFirst2 = (typeof lbFirstDayKey === 'function') ? lbFirstDayKey() : null;
+  if (!lbFirst2) skipped.length = 0;
+  else for (let lbSi2 = skipped.length - 1; lbSi2 >= 0; lbSi2--) if (skipped[lbSi2].date < lbFirst2) skipped.splice(lbSi2, 1);
   const dayNo = Math.min(consumed + 1, TOTAL_DAYS);
   const week = Math.min(Math.floor((dayNo - 1) / 7) + 1, 24);
   const after = consumed >= TOTAL_DAYS;
@@ -2942,6 +2950,30 @@ function builtinPlanToday(){
            doneToday: doneToday, skippedToday: skippedToday, finish: after ? null : finish };
 }
 
+// A brand-new install has no history. Every day before the person's own first recorded day is a day
+// before the plan was theirs, not a day they missed, and an install with nothing recorded at all has
+// missed nothing. One reader, so the skip strip and the week's review cannot disagree about it.
+function lbFirstDayKey(){
+  var days = [];
+  function add(o){
+    if (!o || typeof o !== 'object') return;
+    Object.keys(o).forEach(function(k){ if (/^\d{4}-\d{2}-\d{2}$/.test(k)) days.push(k); });
+  }
+  try {
+    add(state.it); add(state.eats); add(state.checks); add(state.meas);
+    add(state.log); add(state.work); add(state.skips); add(state.sleep);
+  } catch (e) {}
+  try {
+    var ss = (state && state.sessions) || {};
+    Object.keys(ss).forEach(function(n){
+      var v = ss[n];
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) days.push(v);
+    });
+  } catch (e) {}
+  if (!days.length) return null;
+  days.sort();
+  return days[0];
+}
 let memory = { checks: {}, log: {}, sessions: {}, skips: {}, routine: {} };
 let storageMode = 'none';
 function loadState(){
@@ -8944,7 +8976,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         '<div><dt>Days opened</dt><dd>' + cover + '</dd></div>' +
         '<div><dt>Eaten on those days</dt><dd>' + Math.round(r.ledK) + ' kcal \u00b7 ' + f1b(r.ledP) + ' g protein</dd></div>' +
         '<div><dt>The plan for the same days</dt><dd>' + Math.round(r.ledReq) + ' kcal \u00b7 ' + Math.round(r.ledReqP) + ' g protein</dd></div>' +
-        '<div><dt>Above or below the day\u2019s target</dt><dd>' + ((r.logged === r.days && r.ledDays === r.days && adh != null && adh >= 80) ? (diff >= 0 ? '+' : '') + Math.round(diff) + ' kcal over ' + r.ledDays + ' days' : 'not claimed: ' + (r.logged === r.days ? 'only ' + adh + '% of the week\u2019s items are recorded' : 'the week is not logged')) + '</dd></div>' +
+        '<div><dt>Logged intake against the targets</dt><dd>' + ((r.logged === r.days && r.ledDays === r.days && adh != null && adh >= 80) ? (diff >= 0 ? '+' : '') + Math.round(diff) + ' kcal over ' + r.ledDays + ' days' : 'not claimed: ' + (r.logged === r.days ? 'only ' + adh + '% of the week\u2019s items are recorded' : 'the week is not logged')) + '</dd></div>' +
         '<div><dt>Adherence</dt><dd>' + (adh == null ? 'nothing logged' : adh + '% of the week\u2019s items eaten or swapped') + '</dd></div>' +
         '<div><dt>Items</dt><dd>' + r.ate + ' eaten \u00b7 ' + r.swaps + ' swapped \u00b7 ' + r.skip + ' skipped \u00b7 ' + r.unlogged + ' untouched</dd></div>' +
         '</dl>';
@@ -11755,24 +11787,28 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     });
     return n;
   }
-  // What he has eaten on that day: the plan meals he ticked, plus anything logged on the Food page.
-  // An item the coach's file gives no weight or no figures for adds nothing, and the rule line says so.
+  // What he has eaten on that day. The figure comes from the one function the Food page uses for
+  // its own Total and for the day's equation, window.lbLedger, so the column cannot disagree with
+  // the page it sits beside and there is no second sum to keep in step. It used to add up its own
+  // sources (whole-meal ticks and off-plan lines) and missed a swapped item entirely.
   function eatenOn(dk) {
-    var k = 0, p = 0, any = false, blank = 0;
-    var checks = (state.checks || {})[dk] || {};
     var day = dayOf(dk);
-    if (day) (day.meals || []).forEach(function (m) {
-      if (!checks['m' + m.slot]) return;
-      (m.items || []).forEach(function (it) {
-        if (it.kcal == null || it.protein == null) { blank++; return; }
-        any = true; k += Number(it.kcal) || 0; p += Number(it.protein) || 0;
-      });
+    if (!day) return null;
+    var L = (typeof window.lbLedger === 'function') ? window.lbLedger(dk) : null;
+    if (!L || !L.day) return null;
+    var blank = 0;
+    // A swap whose record kept only the name is rebuilt from the food library by the ledger. When
+    // the library has no row for it the replacement carries no figures, and the rule line says so
+    // rather than counting it as nothing.
+    Object.keys((state.it || {})[dk] || {}).forEach(function (key) {
+      var rec = (state.it[dk] || {})[key];
+      if (!rec || rec.st !== 'swap' || !rec.sw) return;
+      if (Number(rec.sw.k) > 0 || Number(rec.sw.p) > 0) return;
+      if (!(window.lbFoodRow && window.lbFoodRow(rec.sw.n))) blank++;
     });
-    ((state.eats || {})[dk] || []).forEach(function (x) {
-      if (x.k == null) { blank++; return; }
-      any = true; k += Number(x.k) || 0; p += Number(x.p) || 0;
-    });
-    return any ? { kcal: Math.round(k), protein: f1(p), day: day, blank: blank } : null;
+    var k = Number(L.eaten.k) || 0, p = Number(L.eaten.p) || 0;
+    if (!(k > 0) && !(p > 0)) return null;
+    return { kcal: Math.round(k), protein: f1(p), day: day, blank: blank };
   }
 
   function sleepPct(h) {
@@ -11796,12 +11832,16 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     if (!planned) return null;
     if (!logged && isToday) return { pct: null, why: 'Nothing logged on ' + day.session + ' yet today.' };
     if (!logged) return { pct: 0, why: 'No sets logged, against the ' + planned + ' sets ' + day.session + ' asks for.' };
-    // more sets than the plan asks is a real result, not an error: print the count and let the
-    // percentage run over 100, the way the food cards already do
+    // More sets than the plan asks is a real result, not a score above full marks: the count is
+    // unchanged and the column stops at 100, with the line reading "19 of 18 sets, 1 more than the plan".
+    if (logged > planned) {
+      var over = logged - planned;
+      // He decided how this reads: the score holds at 100 and takes a plus, so a session past the
+      // plan shows 100%+, and the line under it still carries the real count.
+      return { pct: 100, over: true, why: logged + ' of ' + planned + ' sets, ' + over + ' more than the plan.' };
+    }
     return { pct: Math.round((logged / planned) * 100),
-      why: logged > planned
-        ? (logged + ' sets, the plan asks ' + planned + '.')
-        : (logged + ' of the ' + planned + ' sets ' + day.session + ' asks for.') };
+      why: logged + ' of the ' + planned + ' sets ' + day.session + ' asks for.' };
   }
   function foodPct(dk) {
     var e = eatenOn(dk);
@@ -11847,7 +11887,15 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
 
   window.viewAnalysis = function () {
     var t = planToday();
-    var all = ((PLAN && PLAN.days) || []).filter(function (d) { return d.d <= t.dateKey; });
+    // A day before the person's own first recorded day is not their absence, it is a day they were
+    // not here for, so it is not scored and not counted as missed. On an empty install there is no
+    // first day at all, and the page says that instead of scoring a week of zeros.
+    var firstFn = (typeof lbFirstDayKey === 'function');
+    var first = firstFn ? lbFirstDayKey() : null;
+    var all = ((PLAN && PLAN.days) || []).filter(function (d) {
+      // nothing recorded anywhere means there is no day to score yet, not a week of zeros
+      return d.d <= t.dateKey && (!firstFn || (!!first && d.d >= first));
+    });
     var days = all.slice(-14).reverse();
     var h = '<p class="label">Sleep, training, food</p><h2>Every day, scored</h2>' +
       '<p class="cap">Three percentages for each day, and under them the one thing worth fixing. ' +
@@ -11880,7 +11928,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
         // is left out of the average, and the card says why it has no number instead of going blank.
         if (!x || x.pct == null) return '<div class="anblock"><div class="anlabel">' + name + '</div>' +
           '<div class="anpct none">not enough data</div><div class="anwhy">' + esc((x && x.why) || empty) + '</div></div>';
-        return '<div class="anblock"><div class="anlabel">' + name + '</div><div class="anpct">' + x.pct + '%</div>' +
+        return '<div class="anblock"><div class="anlabel">' + name + '</div><div class="anpct">' + x.pct + '%' + (x.over ? '+' : '') + '</div>' +
           '<div class="anwhy">' + esc(x.why) + '</div></div>';
       }
       return '<div class="ancard"><div class="anhead"><div><div class="antitle">' + esc(shortDate(dateOf(dk))) + '</div>' +
@@ -11937,10 +11985,12 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     h += '<p class="cap anweek">' + (hasWk
       ? esc(LBf('an.weekline', { a: statWords(thisWk), b: statWords(lastWk) }))
       : esc(LB('an.weeknone'))) + '</p>';
-    h += rows || '<p class="cap">The plan has not started yet, so there is no day to score.</p>';
+    var notStarted = !(PLAN && PLAN.days && PLAN.days.length) || PLAN.days[0].d > t.dateKey;
+    h += rows || '<p class="cap">' + (notStarted ? 'The plan has not started yet, so there is no day to score.'
+      : 'Nothing is logged yet, so there is no day to score.') + '</p>';
     h += '<p class="label">How the three are worked out</p><h2>The rules</h2><ul class="bullets">' +
       '<li><b>Sleep</b> is the hours you logged against a 7 to 9 hour band: inside it is 100%, below it is your hours over 7, and above it loses 12 points an hour. That band is a general guideline, not a figure from the plan\u2019s own file.</li>' +
-      '<li><b>Training</b> is the sets you logged against the sets the plan\u2019s own session for that day asks for, so a session that beats the set count shows over 100%. A rest day the plan gives you is 100% when you rest: it is never a zero and never a miss.</li>' +
+      '<li><b>Training</b> is the sets you logged against the sets the plan\u2019s own session for that day asks for. A session that beats the set count reads 100%+ and says the count in full: 19 of 18 sets, 1 more than the plan. A rest day the plan gives you is 100% when you rest: it is never a zero and never a miss.</li>' +
       '<li><b>Food</b> is the calories and protein you logged against that day\u2019s cutting week target, each scored as 100 less the percentage you were off, and the day is the average of the two.</li>' +
       '<li>Nothing is carried forward. A day with no entry stays empty rather than borrowing another day\u2019s number.</li></ul>';
     return h;
@@ -12591,6 +12641,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     var b = num(r && r.base) || 100, u = (r && r.bu) || 'g';
     return '\u0644\u0643\u0644 ' + r1(b) + ' ' + (u === 'ml' ? '\u0645\u0644' : u === 'piece' ? '\u0642\u0637\u0639\u0629' : '\u062c\u0645');
   }
+  window.lbFoodRow = anyRow;
   function perGram(n) {
     var r = anyRow(n);
     if (!r) return null;
@@ -13804,8 +13855,12 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     // The seven days that end today. The program week moves with the sessions he completes, so a
     // calendar week is the only honest way to say "this week's numbers".
     var keys = [], due = 0;
+    var first = (typeof lbFirstDayKey === 'function') ? lbFirstDayKey() : null;
     for (var i = 6; i >= 0; i--) {
       var k = isoOf(new Date(utc(t.dateKey) - i * DAY));
+      // a day before the person's own first recorded day is not a day of theirs to judge, and with
+      // nothing recorded at all there is no day of theirs in the window
+      if (!first || k < first) continue;
       keys.push(k);
       var pd = (window.calPlanDay ? calPlanDay(k) : null);
       if (pd && pd.session && !isRestName(pd.session)) due++;
@@ -13836,7 +13891,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
         prevWeight = (wl[1] && wl[1].kg != null) ? wl[1].kg : null;
       }
     } catch (e) { weigh = null; }
-    return { wk: wk, keys: keys, due: due, done: done, skipped: skipped, loggedDays: loggedDays, weigh: weigh,
+    return { wk: wk, keys: keys, first: first, due: due, done: done, skipped: skipped, loggedDays: loggedDays, weigh: weigh,
       items: items, recorded: recorded, cover: items ? Math.round(recorded / items * 100) : 0,
       logK: loggedDays ? logK / loggedDays : null, logP: loggedDays ? logP / loggedDays : null,
       planK: loggedDays ? planK / keys.length : null, planP: loggedDays ? planP / keys.length : null,
@@ -13848,6 +13903,11 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
 
   // The rules, in the order they are tried. The first one whose condition holds gives the decision.
   function decide(f) {
+    // a phone with nothing recorded on it has no week to judge and no absence to report
+    if (f.first == null) {
+      return { k: 'start', text: LBx('rev.d.start', 'Nothing is recorded on this phone yet. The first decision is to log today: mark what you ate and tick the session you do.'),
+        why: LBx('rev.w.start', 'Because there is no history here yet to base a decision on.') };
+    }
     var proteinGap = (f.logP != null && f.planP != null) ? f.planP - f.logP : null;
     var rate = null;
     if (f.weight != null && f.prevWeight != null && f.prevWeight > 0) rate = (f.weight - f.prevWeight) / f.prevWeight * 100;
@@ -13897,7 +13957,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
       '<h2>' + esc(LBx('rev.title', 'One decision for next week')) + '</h2>' +
       '<div class="note"><b>' + esc(LBx('rev.the', 'The decision')) + '</b>' + esc(d.text) +
       '<p class="cap" style="margin-top:6px">' + d.why + '</p></div>' +
-      '<dl class="facts">' +
+      (f.first == null ? '' : '<dl class="facts">' +
       '<div><dt>' + esc(LBx('rev.trained', 'Sessions')) + '</dt><dd>' + fig('', f.done + ' / ' + f.due) + '</dd></div>' +
       '<div><dt>' + esc(LBx('rev.logged', 'Days logged')) + '</dt><dd>' + fig('', f.loggedDays + ' / ' + f.keys.length) + '</dd></div>' +
       '<div><dt>' + esc(LBx('rev.cover', 'Items recorded \u00b7 last 7 days')) + '</dt><dd>' + fig('', f.recorded + ' / ' + f.items + '  (' + f.cover + '%)') + '</dd></div>' +
@@ -13908,7 +13968,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
             ? 'one weigh-in: ' + Number(f.weight).toFixed(2) + ' kg' + (f.weigh && f.weigh.dk ? ' on ' + f.weigh.dk : ' this week') + ', a second one makes a rate'
             : LBx('rev.noweight', 'no weigh-in yet')) + '</dd></div>') +
       (f.waist != null && f.prevWaist != null ? '<div><dt>' + esc(LBx('rev.waist', 'Waist this week / last')) + '</dt><dd>' + fig('', f.waist + ' / ' + f.prevWaist + ' cm') + '</dd></div>' : '') +
-      '</dl>' +
+      '</dl>') +
       '<p class="cap">' + esc(LBx('rev.rule', 'One rule gives one decision: protein first if the week is more than 20 g short of it, then the weight rate - under 1% lost in a week is not fast enough to change anything, over 1% lost is too fast. A week with fewer than four logged days is not judged at all.')) + '</p>' +
       '</div>';
     return h;
@@ -19577,12 +19637,17 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   function rowOf(n) {
     var L = (window.EG_FOODS || []);
     for (var i = 0; i < L.length; i++) {
-      if (L[i] && L[i].n === n) return { k: L[i].k, p: L[i].p, c: L[i].cb, f: L[i].f, base: Number(L[i].base) || 100 };
+      if (L[i] && L[i].n === n) return { k: L[i].k, p: L[i].p, c: L[i].cb, f: L[i].f, base: Number(L[i].base) || 100, bu: L[i].bu || 'g' };
     }
     var F = null;
     try { F = (typeof FOOD !== 'undefined' && FOOD[n]) ? FOOD[n] : null; } catch (e) { F = null; }
-    if (F) return { k: F[3], p: F[4], c: F[0], f: F[1], base: 100 };
+    if (F) return { k: F[3], p: F[4], c: F[0], f: F[1], base: 100, bu: 'g' };
     return null;
+  }
+  // a drink is measured in millilitres and a solid in grams: the figure beside a food says which
+  function unitWord(n) {
+    var r = rowOf(n);
+    return (r && r.bu === 'ml') ? T('ml', '\u0645\u0644') : T('g', '\u062c\u0645');
   }
   function swapParts(sw) {
     var g = parseG(sw.q);
@@ -19733,7 +19798,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       '<button type="button" class="lbshead" data-lbsrow="' + esc(r.n) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="lbsname">' + esc(r.n) + (r.ar ? '<i>' + esc(r.ar) + '</i>' : '') + '</span>' +
         '<span class="lbscount">' + (r.times
-          ? N(r.times) + ' ' + T(r.times === 1 ? 'time' : 'times', 'مرة') + (r.g > 0 ? ' \u00b7 ' + N(Math.round(r.g)) + ' ' + T('g', 'جم') : '')
+          ? N(r.times) + ' ' + T(r.times === 1 ? 'time' : 'times', 'مرة') + (r.g > 0 ? ' \u00b7 ' + N(Math.round(r.g)) + ' ' + unitWord(r.n) : '')
           : T('not logged yet', 'لسه متسجلش')) + '</span>' +
         (r.times
           ? '<span class="lbsmac">' + esc(macBits(r)) + '</span>' +
@@ -19746,7 +19811,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
         return '<li><span>' + esc(shortDate(dOf(o.dk))) + ' \u00b7 ' + esc(lang() === 'ar' && o.slotAr ? o.slotAr : o.slot) + '</span>' +
           '<span>' + (o.noQty
             ? T('no stated weight', 'من غير كمية مكتوبة')
-            : N(Math.round(o.g)) + ' ' + T('g', 'جم') + ' \u00b7 ' + N(Math.round(o.k)) + ' ' + T('kcal', 'سعرة')) +
+            : N(Math.round(o.g)) + ' ' + unitWord(r.n) + ' \u00b7 ' + N(Math.round(o.k)) + ' ' + T('kcal', 'سعرة')) +
             (o.sw ? ' \u00b7 ' + T('swapped in', 'بديل') : '') + '</span></li>';
       }).join('') + '</ul>';
     }
